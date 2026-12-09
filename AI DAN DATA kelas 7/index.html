@@ -74,31 +74,43 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .modal{position:fixed;inset:0;background:#07050bcc;display:grid;place-items:center;padding:12px;z-index:10}
 @media (orientation:portrait){.rot .app{inset:auto;top:0;left:0;width:var(--H,100vh);height:var(--W,100vw);transform:rotate(90deg) translateY(-100%);transform-origin:top left}}
 .rot #land,.landon #land{background:var(--g);color:#05200f}
-.mob .modal{inset:auto;left:0;right:var(--kbw,0px);top:var(--at,0px);height:var(--ah,100vh);padding:6px;place-items:start center}
-.mob .win{max-height:calc(var(--ah,100vh) - 12px);width:100%}
+.mob .modal{inset:auto;left:0;right:0;top:var(--at,0px);height:var(--ah,100vh);padding:6px;display:flex;justify-content:center;align-items:center}
+.mob .modal[hidden]{display:none}
+.fkb.short .fkb-row.num{display:none}
+.fkb.short .fkb-bar button{min-height:22px}
+.fkb.short{padding-bottom:5px}
+html.mob.short .sbar{display:none}
+html.mob.short .win{border-radius:18px;border-width:5px}
+html.mob.short .term{height:max(110px,calc(var(--ah,100vh) - var(--kbh,0px) - 66px))}
+html.mob.short .mb{padding:4px 8px}
+html.mob.short .out{font-size:16px}
+.mob .win{position:relative;width:min(430px,100%);height:calc(var(--ah,100vh) - 12px);max-height:none;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;border:7px solid #0b0a10;box-shadow:0 0 0 2px #4a3f66,0 0 0 5px #000,0 0 40px rgba(57,255,143,.18)}
+.sbar{display:none}
+.mob .sbar{display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;padding:4px 16px 3px;background:#000;color:#b9f7d2;font:16px/1 VT323,monospace;letter-spacing:1px}
+.mob .sbar i{width:64px;height:12px;border-radius:0 0 10px 10px;background:#0b0a10;box-shadow:inset 0 -2px 0 #1b1726}
+.mob .win>.bar{position:static;flex:0 0 auto;border-radius:0;font-size:9px;padding:4px 4px 4px 10px}
+.mob .mb{flex:1 1 auto;min-height:0;overflow:auto;padding:8px}
+.mob .split,.mob .cgrid{grid-template-columns:minmax(0,1fr);gap:10px}
 .mob .mb{padding:10px}
 .mob .out{font-size:18px}
 .mob .notes{padding:10px}
 .modal[hidden]{display:none}
 .kb .term{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100vh);z-index:30;border-width:0 0 2px}
 .kb .out{font-size:17px}
-.mob .term{height:clamp(110px,calc(var(--ah,100vh) - 120px),360px)}
-.kbside .split{grid-template-columns:minmax(0,1fr);gap:10px}
-.fkb{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 8px),560px);z-index:40;background:rgba(18,15,26,.94);border:3px solid #000;box-shadow:0 0 0 2px var(--line),0 6px 0 #000;padding:4px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.mob .term{height:clamp(120px,calc(var(--ah,100vh) - var(--kbh,0px) - 130px),340px)}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:5px 6px;border-top:1px solid #1d3b2e;scrollbar-width:none}
+.chips button{flex:0 0 auto;background:#10251a;color:#39ff8f;border:1px solid #2f6b4b;border-radius:12px;font:17px/1 VT323,monospace;padding:4px 10px;touch-action:manipulation}
+.fkb{flex:0 0 auto;background:#16121f;border-top:2px solid #2a2340;padding:4px 4px 10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .fkb[hidden],.fkb-fab[hidden]{display:none}
-.fkb-bar{display:flex;gap:6px;align-items:stretch;margin-bottom:4px}
-.fkb-bar button{flex:1 1 0;min-width:0;min-height:30px;background:#231c33;color:var(--ink);border:2px solid var(--line);font:400 7px/1.3 "Press Start 2P",monospace;padding:0 4px}
+.fkb-bar{display:flex;gap:4px;align-items:stretch;margin-bottom:4px}
+.fkb-bar button{flex:1 1 0;min-width:0;min-height:26px;border-radius:6px;background:#231c33;color:var(--ink);border:2px solid var(--line);font:400 7px/1.3 "Press Start 2P",monospace;padding:0 4px}
 .fkb-bar button.mini{flex:0 0 38px;font-size:10px}
-.fkb.side{left:auto;right:0;top:0;bottom:0;transform:none;display:flex;flex-direction:column;border-width:0 0 0 3px;box-shadow:0 0 0 2px var(--line);padding:4px calc(4px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) 4px}
-.fkb.side .fkb-keys{flex:1;display:flex;flex-direction:column}
-.fkb.side .fkb-row{flex:1}
-.fkb.side .fk{height:auto}
 .fkb-row{display:flex;gap:3px;margin-bottom:3px}
-.fk{flex:1 1 0;min-width:0;height:var(--kk,40px);background:#2b2440;color:#fff;border:0;border-bottom:3px solid #000;font:var(--kf,21px) VT323,monospace;padding:0;touch-action:none}
+.fk{flex:1 1 0;min-width:0;height:var(--kk,40px);background:#2b2440;color:#fff;border:0;border-radius:6px;border-bottom:3px solid #000;font:var(--kf,21px) VT323,monospace;padding:0;touch-action:none}
 .fk.fn{flex:1.5 1 0;background:#3a3150;font-size:calc(var(--kf,21px) * .8)}
 .fk.wide{flex:5 1 0}
 .fk.dn{background:var(--g);color:#05200f}
-.fkb-fab{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;background:var(--g);color:#05200f;border:3px solid #000;box-shadow:0 4px 0 #000;font:26px VT323,monospace;touch-action:none;-webkit-tap-highlight-color:transparent}
+.fkb-fab{position:absolute;right:12px;bottom:12px;z-index:40;width:54px;height:54px;border-radius:50%;background:var(--g);color:#05200f;border:3px solid #000;box-shadow:0 4px 0 #000;font:26px VT323,monospace;touch-action:none;-webkit-tap-highlight-color:transparent}
 .win{width:min(980px,100%);max-height:calc(100svh - 24px);overflow:auto;background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--line);padding:6px 6px 6px 12px;font:400 11px/1.4 "Press Start 2P",monospace;position:sticky;top:0;z-index:2}
 .bar button{min-width:44px;min-height:40px;background:var(--r);color:#fff;border:2px solid #000;font:400 12px "Press Start 2P",monospace;cursor:pointer}
@@ -191,7 +203,7 @@ mark{background:var(--y);color:#000}
 <div class="title" id="ttl"><div><h2>Operasi Glitch</h2><p>Dr. Glitch mau mematikan listrik satu kota malam ini. Jelajahi kota, temukan markasnya, bobol keamanannya, dan hentikan BLACKOUT.exe!</p><button class="go" id="start" type="button">Mulai misi</button></div></div>
 </div>
 <p class="help">Jalan: panah / WASD · Bicara & retas: E atau Spasi · Suara: M · Ikuti panah kuning</p>
-<div class="modal" id="modal" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="bar"><span id="mt"></span><button id="mx" type="button" aria-label="Tutup">X</button></div><div class="mb" id="mb"></div></div></div>
+<div class="modal" id="modal" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sbar" aria-hidden="true"><span>20:00</span><i></i><span>▂▄▆ 5G 87%</span></div><div class="bar"><span id="mt"></span><button id="mx" type="button" aria-label="Tutup">X</button></div><div class="mb" id="mb"></div></div></div>
 </main>
 
 <script>
@@ -350,7 +362,6 @@ async function landscape(){
  try{const f=h.requestFullscreen||h.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement)await f.call(h);await screen.orientation.lock('landscape');landLock=true;h.classList.add('landon');return}catch(_){}
  h.classList.add('rot');fit();joyHome();
 }
-async function landscapeKB(){await landscape();setTimeout(()=>{fit();joyHome();vv()},300)}
 $('land').addEventListener('click',landscape);
 addEventListener('orientationchange',()=>setTimeout(()=>{fit();joyHome();vv()},250));
 function kbSet(){const h=document.documentElement,a=document.activeElement,v=window.visualViewport,sh=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
@@ -368,22 +379,22 @@ const KROWS={abc:[['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t'
  sym:[['1','2','3','4','5','6','7','8','9','0'],["'",'"','=','<','>','/','(',')','-','_'],[';',':','!','#','@','*','+','&','%','?'],['ABC',',','[',']','{','}','$','|','⌫'],['ABC','spasi','.','⏎']]};
 function kbKeys(){
  const rows=KB.sym?KROWS.sym:KROWS.abc;
- KB.el.querySelector('.fkb-keys').innerHTML=rows.map(r=>`<div class="fkb-row">${r.map(x=>{const lab=x==='⇧'?(KB.shift?'⬆':'⇧'):(!KB.sym&&KB.shift&&x.length===1?x.toUpperCase():x);const w=x==='spasi'?' wide':['⇧','⌫','⏎','?123','ABC'].includes(x)?' fn':'';return `<button type="button" class="fk${w}" data-k="${esc(x)}">${esc(lab)}</button>`}).join('')}</div>`).join('');
+ KB.el.querySelector('.fkb-keys').innerHTML=rows.map((r,ri)=>`<div class="fkb-row${!KB.sym&&ri===0?' num':''}">${r.map(x=>{const lab=x==='⇧'?(KB.shift?'⬆':'⇧'):(!KB.sym&&KB.shift&&x.length===1?x.toUpperCase():x);const w=x==='spasi'?' wide':['⇧','⌫','⏎','?123','ABC'].includes(x)?' fn':'';return `<button type="button" class="fk${w}" data-k="${esc(x)}">${esc(lab)}</button>`}).join('')}</div>`).join('');
 }
 function kbApply(){const use=MOB&&KB.mode==='float';for(const el of document.querySelectorAll('#modal input,#modal textarea'))el.inputMode=use?'none':'text'}
 /* atur ukuran & posisi keyboard otomatis: HP tegak = di bawah, HP miring = di kanan */
+/* keyboard menempel di bagian bawah layar "HP Agen" */
 function kbLayout(){
- const h=document.documentElement,r=h.style,v=window.visualViewport,rot=ROT();
- const W=rot?innerHeight:innerWidth,H=rot?innerWidth:(v?v.height:innerHeight),top=rot?0:(v?v.offsetTop:0);
- const on=!!KB.el&&!KB.el.hidden,side=W>H*1.25&&W>=520;let kh=0,kw=0;
+ const r=document.documentElement.style,v=window.visualViewport,rot=ROT();
+ const H=rot?innerWidth:(v?v.height:innerHeight),top=rot?0:(v?v.offsetTop:0);
+ let kh=0;
  if(KB.el){
-  KB.el.classList.toggle('side',side);
   const b=KB.el.querySelector('[data-c="size"]');if(b)b.textContent='UKURAN: '+KSZ[KB.size];
-  if(side){const w=Math.round(Math.min(W*[.4,.47,.54][KB.size],640));KB.el.style.width=w+'px';const k=Math.max(22,Math.min(60,(H-50)/5-4));r.setProperty('--kk',k+'px');r.setProperty('--kf',Math.round(Math.max(15,Math.min(26,k*.55)))+'px');if(on)kw=w}
-  else{KB.el.style.width='';const k=Math.round(Math.max(26,Math.min(56,H*[.05,.062,.075][KB.size])));r.setProperty('--kk',k+'px');r.setProperty('--kf',Math.round(Math.max(16,Math.min(26,k*.55)))+'px');if(on)kh=KB.el.offsetHeight+8}
+  const short=H<520;KB.el.classList.toggle('short',short);document.documentElement.classList.toggle('short',short);
+  const k=Math.round(Math.max(short?22:24,Math.min(50,H*[.046,.056,.068][KB.size])));r.setProperty('--kk',k+'px');r.setProperty('--kf',Math.round(Math.max(16,Math.min(25,k*.56)))+'px');
+  if(!KB.el.hidden)kh=KB.el.offsetHeight;
  }
- h.classList.toggle('kbside',on&&side);
- r.setProperty('--kbh',kh+'px');r.setProperty('--kbw',kw+'px');r.setProperty('--ah',(H-kh)+'px');r.setProperty('--at',top+'px');
+ r.setProperty('--kbh',kh+'px');r.setProperty('--ah',H+'px');r.setProperty('--at',top+'px');
 }
 function kbPad(){kbLayout();const t=KB.tgt;if(t&&!KB.el.hidden)requestAnimationFrame(()=>{const m=t.closest('.term');(m||t).scrollIntoView({block:m?'end':'center'})})}
 function kbShow(){
@@ -396,7 +407,6 @@ function kbShow(){
 function kbPress(k,c){
  const t=KB.tgt;
  if(c==='size'){KB.size=(KB.size+1)%3;try{localStorage.setItem('og-kbs',KB.size)}catch(_){}kbPad();return}
- if(c==='land'){landscapeKB();return}
  if(c==='min'){KB.min=true;kbShow();return}
  if(c==='sys'){KB.mode='sys';try{localStorage.setItem('og-kb','sys')}catch(_){}kbApply();kbShow();if(t){t.blur();setTimeout(()=>t.focus(),60)}return}
  if(!k||!t||!document.contains(t))return;
@@ -412,8 +422,8 @@ function kbPress(k,c){
 }
 function kbBuild(){
  const k=document.createElement('div');k.className='fkb';k.hidden=true;
- k.innerHTML='<div class="fkb-bar"><button type="button" data-c="land">↻ PUTAR LAYAR</button><button type="button" data-c="size">UKURAN</button><button type="button" data-c="sys">KEYBOARD HP</button><button type="button" class="mini" data-c="min" aria-label="Sembunyikan keyboard">_</button></div><div class="fkb-keys"></div>';
- const app=document.querySelector('.app');app.appendChild(k);KB.el=k;
+ k.innerHTML='<div class="fkb-bar"><button type="button" data-c="size">UKURAN</button><button type="button" data-c="sys">KEYBOARD HP</button><button type="button" class="mini" data-c="min" aria-label="Sembunyikan keyboard">_</button></div><div class="fkb-keys"></div>';
+ const app=document.querySelector('#modal .win');app.appendChild(k);KB.el=k;
  const fab=document.createElement('button');fab.type='button';fab.className='fkb-fab';fab.textContent='⌨';fab.hidden=true;fab.setAttribute('aria-label','Buka keyboard melayang');app.appendChild(fab);KB.fab=fab;
  kbKeys();
  k.addEventListener('contextmenu',e=>e.preventDefault());
@@ -454,7 +464,7 @@ function next(){
 
 /* ---------- modal ---------- */
 let cdTimer=0;
-function openModal(title,html,closable=true){keys.clear();AU.tense=/Laptop|Panel|Kios|Ruang Server/.test(title);$('mt').textContent=title;$('mb').innerHTML=html;$('mx').hidden=!closable;$('modal').hidden=false;$('mb').scrollTop=0}
+function openModal(title,html,closable=true){keys.clear();AU.tense=/Laptop|Panel|Kios|Ruang Server/.test(title);$('mt').textContent=MOB?title.replace('Laptop Agen','HP Agen'):title;$('mb').innerHTML=html;$('mx').hidden=!closable;$('modal').hidden=false;$('mb').scrollTop=0}
 function closeModal(){clearInterval(cdTimer);$('modal').hidden=true;$('mb').innerHTML='';KB.tgt=null;kbShow();if(document.activeElement)document.activeElement.blur()}
 $('mx').addEventListener('click',closeModal);
 function addScore(n){S.score=Math.max(0,S.score+n)}
@@ -464,6 +474,9 @@ function term(el,prompt,onCmd){
  const print=(t,c='')=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight};
  const seq=(lines,cb,c='')=>{let i=0;inp.readOnly=true;const go=()=>{if(i<lines.length){print(lines[i++],c);setTimeout(go,420)}else{inp.readOnly=false;inp.focus();if(cb)cb()}};go()};
  el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(inp.readOnly)return;const v=inp.value.trim();inp.value='';print(prompt+' '+v,'me');if(!v)return;const [c,...a]=v.split(/\s+/);onCmd(c.toLowerCase(),a,{print,seq,out})});
+ if(MOB){const cmds=[...document.querySelectorAll('#mb .notes code')].map(c=>c.textContent.trim()).filter(Boolean);
+  if(cmds.length){const ch=document.createElement('div');ch.className='chips';ch.innerHTML=cmds.map(c=>`<button type="button" data-v="${esc(c)}">${esc(c)}</button>`).join('');el.insertBefore(ch,el.querySelector('form'));
+   ch.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();if(inp.readOnly)return;sfx('key');inp.value=b.dataset.v+' ';inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}})}}
  setTimeout(()=>inp.focus(),60);
  return {print,seq};
 }
