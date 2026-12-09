@@ -81,6 +81,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .mob .out{font-size:18px}
 .mob .notes{padding:10px}
 .modal[hidden]{display:none}
+.kb .term{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100vh);z-index:30;border-width:0 0 2px}
+.kb .out{font-size:17px}
 .win{width:min(980px,100%);max-height:calc(100svh - 24px);overflow:auto;background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--line);padding:6px 6px 6px 12px;font:400 11px/1.4 "Press Start 2P",monospace;position:sticky;top:0;z-index:2}
 .bar button{min-width:44px;min-height:40px;background:var(--r);color:#fff;border:2px solid #000;font:400 12px "Press Start 2P",monospace;cursor:pointer}
@@ -333,7 +335,11 @@ async function landscape(){
  h.classList.add('rot');fit();joyHome();
 }
 $('land').addEventListener('click',landscape);
-function vv(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}
+function kbSet(){const h=document.documentElement,a=document.activeElement,v=window.visualViewport,sh=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+ const on=MOB&&!ROT()&&!!a&&!!a.matches&&a.matches('.term input')&&(!v||v.height<sh*.8);
+ if(on!==h.classList.contains('kb')){h.classList.toggle('kb',on);for(const o of document.querySelectorAll('.term .out'))o.scrollTop=o.scrollHeight}}
+function vv(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px');kbSet()}
+document.addEventListener('focusin',()=>setTimeout(kbSet,60));document.addEventListener('focusout',()=>setTimeout(kbSet,60));
 vv();if(window.visualViewport){visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}addEventListener('resize',vv);
 $('modal').addEventListener('focusin',e=>{if(!MOB||!/INPUT|TEXTAREA/.test(e.target.tagName))return;const el=e.target;const go=()=>{vv();const t=el.closest('.term');(t||el).scrollIntoView({block:t?'end':'center'})};setTimeout(go,120);setTimeout(go,450)});
 $('fsb').addEventListener('click',()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else goFull()});
@@ -374,8 +380,8 @@ function term(el,prompt,onCmd){
  el.innerHTML=`<div class="out"></div><form class="inl"><label>${prompt}</label><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ketik perintah"></form>`;
  const out=el.querySelector('.out'),inp=el.querySelector('input');inp.addEventListener('keydown',()=>sfx('key'));
  const print=(t,c='')=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight};
- const seq=(lines,cb,c='')=>{let i=0;inp.disabled=true;const go=()=>{if(i<lines.length){print(lines[i++],c);setTimeout(go,420)}else{inp.disabled=false;inp.focus();if(cb)cb()}};go()};
- el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();inp.value='';print(prompt+' '+v,'me');if(!v)return;const [c,...a]=v.split(/\s+/);onCmd(c.toLowerCase(),a,{print,seq,out})});
+ const seq=(lines,cb,c='')=>{let i=0;inp.readOnly=true;const go=()=>{if(i<lines.length){print(lines[i++],c);setTimeout(go,420)}else{inp.readOnly=false;inp.focus();if(cb)cb()}};go()};
+ el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(inp.readOnly)return;const v=inp.value.trim();inp.value='';print(prompt+' '+v,'me');if(!v)return;const [c,...a]=v.split(/\s+/);onCmd(c.toLowerCase(),a,{print,seq,out})});
  setTimeout(()=>inp.focus(),60);
  return {print,seq};
 }
