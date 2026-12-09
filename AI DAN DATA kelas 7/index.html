@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#120f1a">
+<title>Operasi Glitch</title>
+<meta name="claude:search" content="Game pixel art top-down bertema hacker etis untuk kelas: pemain menjelajah kota malam yang hidup dengan warga, mobil, motor, dan hujan, lalu meretas markas penjahat super Dr. Glitch. Misinya mengajarkan LAN dan alamat IP, SQL Injection, XSS, dan password lemah, ditutup boss fight di dalam server dengan teka-teki memutar kabel data sambil menghindari virus. Ada suara robot, musik chiptune, kartu ilmu, kuis, dan papan peringkat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom game, playful, readable on a projector
+   IDEA a 16-bit top-down town RPG where the town hides a hacker story
+   PICTURE the live pixel map itself, camera following the agent
+   COLOUR fixed night palette: ink purple-black frame, grass green world, phosphor green and warning red UI
+   TYPE Press Start 2P for labels and buttons + VT323 for text and terminals
+   LAYOUT HUD strip, game stage at 5:3 filling the width, touch pad below on phones; missions open as pixel windows */
+:root{color-scheme:dark;--bg:#120f1a;--panel:#1d1828;--line:#3a3150;--ink:#efe9ff;--dim:#a99fc2;--g:#39ff8f;--y:#ffd23f;--r:#ff4d5e;--b:#7fb6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:20px/1.25 VT323,ui-monospace,monospace;overflow-x:clip}
+button{font-family:inherit}
+.app{max-width:1100px;margin:0 auto;padding:12px max(2vw,12px) 16px}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:10px}
+.hud h1{font:400 14px/1.2 "Press Start 2P",monospace;color:var(--y);margin:0;white-space:nowrap}
+.obj{flex:1 1 280px;color:var(--ink)}
+.obj span{color:var(--g)}
+.nums{display:flex;gap:16px;white-space:nowrap}
+.nums b{font-weight:400;color:var(--y)}
+.stage{position:relative;width:min(100%,calc((100svh - 150px)*5/3));aspect-ratio:5/3;margin:0 auto;border:4px solid #000;box-shadow:0 0 0 4px var(--line);background:#000;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.dlg{position:absolute;left:2%;right:2%;bottom:3%;background:#0d0a14f2;border:3px solid #fff;box-shadow:0 0 0 3px #000;padding:clamp(8px,1.6vw,16px);font-size:clamp(17px,2.3vw,26px);cursor:pointer}
+.dlg[hidden]{display:none}
+.dlg .who{font:400 clamp(8px,1.1vw,12px)/1.2 "Press Start 2P",monospace;display:block;margin-bottom:6px}
+.dlg p{margin:0;min-height:2.5em}
+.dlg small{display:block;text-align:right;color:var(--dim);font-size:clamp(14px,1.6vw,18px)}
+.title{position:absolute;inset:0;display:grid;place-items:center;background:#0d0a14c4;text-align:center;padding:16px}
+.title[hidden]{display:none}
+.title h2{font:400 clamp(16px,3.6vw,34px)/1.3 "Press Start 2P",monospace;color:var(--y);margin:0 0 12px;text-shadow:4px 4px 0 #000}
+.title p{margin:0 auto 16px;max-width:40ch;font-size:clamp(17px,2.3vw,24px)}
+.go{font:400 12px/1.2 "Press Start 2P",monospace;background:var(--g);color:#05200f;border:0;box-shadow:0 4px 0 #148a4a;padding:12px 16px;min-height:44px;cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #148a4a}
+.go:focus-visible,.ghost:focus-visible,.opts button:focus-visible,.pad button:focus-visible,.bar button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.ghost{font:400 10px/1.4 "Press Start 2P",monospace;background:none;border:2px solid var(--y);color:var(--y);padding:10px;min-height:44px;cursor:pointer;width:100%}
+.help{color:var(--dim);text-align:center;margin:10px 0 0;font-size:18px}
+.stage,.stage *,.ctl,.ctl *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.stage{touch-action:none}
+.ctl{display:none}
+.mob .ctl{display:block}
+.zone{position:absolute;left:0;bottom:0;width:55%;height:70%;z-index:2;touch-action:none}
+.joy{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:rgba(255,255,255,.10);border:3px solid rgba(255,255,255,.35);box-shadow:0 0 0 3px rgba(0,0,0,.35);pointer-events:none;transition:opacity .15s}
+.knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #000;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+.zone.on .joy{background:rgba(57,255,143,.16);border-color:rgba(57,255,143,.7)}
+.abtn{position:absolute;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:3;width:84px;height:84px;border-radius:50%;background:var(--r);color:#fff;border:4px solid #000;box-shadow:0 6px 0 #8a1f2c,0 0 0 3px rgba(255,255,255,.25);font:400 22px "Press Start 2P",monospace;touch-action:none;padding:0}
+.abtn.down{transform:translateY(5px);box-shadow:0 1px 0 #8a1f2c,0 0 0 3px rgba(255,255,255,.25)}
+.busy .zone{display:none}
+.fsb{display:none;min-width:40px;min-height:36px;background:rgba(0,0,0,.45);color:#fff;border:2px solid rgba(255,255,255,.5);font:400 10px "Press Start 2P",monospace;pointer-events:auto;cursor:pointer}
+.mob .fsb{display:inline-block}
+.nums{align-items:center}
+.snd{min-width:40px;min-height:36px;background:rgba(0,0,0,.45);color:#fff;border:2px solid rgba(255,255,255,.5);font:400 10px "Press Start 2P",monospace;pointer-events:auto;cursor:pointer}
+.mob body{overflow:hidden}
+.mob .app{position:fixed;inset:0;padding:0;max-width:none;margin:0}
+.mob .stage{position:absolute;inset:0;width:auto;aspect-ratio:auto;border:0;box-shadow:none}
+.mob .hud{position:absolute;top:0;left:0;right:0;z-index:4;margin:0;gap:4px 12px;padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 14px calc(10px + env(safe-area-inset-left,0px));background:linear-gradient(rgba(10,8,16,.85),rgba(10,8,16,0));font-size:17px;pointer-events:none}
+.mob .hud h1{display:none}
+.mob .obj{flex:1 1 200px}
+.mob .help{display:none}
+.mob .dlg{left:calc(12px + env(safe-area-inset-left,0px));right:calc(124px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:19px}
+.mob .dlg .who{font-size:9px}
+.mob .dlg small{font-size:15px}
+.modal{position:fixed;inset:0;background:#07050bcc;display:grid;place-items:center;padding:12px;z-index:10}
+.modal[hidden]{display:none}
+.win{width:min(980px,100%);max-height:calc(100svh - 24px);overflow:auto;background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--line);padding:6px 6px 6px 12px;font:400 11px/1.4 "Press Start 2P",monospace;position:sticky;top:0;z-index:2}
+.bar button{min-width:44px;min-height:40px;background:var(--r);color:#fff;border:2px solid #000;font:400 12px "Press Start 2P",monospace;cursor:pointer}
+.bar button[hidden]{display:none}
+.mb{padding:16px}
+.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.term{background:#050a07;border:2px solid #1d3b2e;height:min(360px,56svh);display:flex;flex-direction:column;color:#b9f7d2}
+.out{flex:1;overflow:auto;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:20px;line-height:1.15}
+.out .me{color:var(--y)}.out .sys{color:#7fa893}.out .ok{color:var(--g)}.out .warn{color:var(--r)}
+.inl{display:flex;gap:8px;align-items:center;border-top:1px solid #1d3b2e;padding:6px 10px}
+.inl:focus-within{background:#0b1a12}
+.inl label{color:var(--g);white-space:nowrap}
+.inl input{flex:1;background:none;border:0;color:#fff;font:20px VT323,monospace;outline:none;min-height:36px}
+.notes{background:#15111f;border:2px solid var(--line);padding:14px}
+.notes h3{font:400 11px/1.4 "Press Start 2P",monospace;color:var(--y);margin:0 0 10px}
+.notes p{margin:0 0 12px}
+.notes ol{margin:0 0 12px;padding-left:1.4em}
+.notes li{color:var(--dim);margin-bottom:6px}
+.notes li.now{color:#fff}
+.notes li.ok{color:var(--g)}
+.notes li.ok::after{content:"  selesai"}
+.tip{background:#231c33;border-left:4px solid var(--y);padding:8px 10px}
+.hints li{color:var(--y)}
+.alarm{background:var(--r);color:#fff;padding:8px 12px;margin-bottom:8px;font:400 11px/1.5 "Press Start 2P",monospace}
+.alarm b{font-weight:400;color:var(--y)}
+.browser{border:3px solid #000;background:#1a1420}
+.url{background:#c9c3d6;color:#2a2238;padding:4px 10px;border-bottom:3px solid #000;font-size:18px;overflow-wrap:anywhere}
+.page{padding:14px;position:relative}
+.page h3{font:400 13px/1.4 "Press Start 2P",monospace;color:var(--r);margin:0 0 6px}
+.small{color:var(--dim);margin:0 0 12px}
+.page label{display:block;margin:8px 0 4px}
+.page input,.page textarea{width:100%;background:#0e0a12;border:2px solid #5a4a6a;color:#fff;font:20px VT323,monospace;padding:6px 8px;min-height:44px}
+.page input:focus,.page textarea:focus{outline:2px solid var(--y)}
+.msg{min-height:1.3em;margin:10px 0 0}
+.msg.bad{color:var(--r)}.msg.good{color:var(--g)}
+.dbg{background:#000;color:#9fd8ff;padding:10px 14px;border-top:3px solid #000}
+.dbg b{font-weight:400;color:var(--dim)}
+.dbg pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:20px/1.2 VT323,monospace}
+mark{background:var(--y);color:#000}
+.true{color:var(--g)}
+.cm{list-style:none;margin:0 0 12px;padding:0}
+.cm li{border-bottom:1px dashed #4a3a5a;padding:6px 0;overflow-wrap:anywhere}
+.cm li b{color:var(--y);font-weight:400;margin-right:8px}
+.cm li em{color:var(--dim)}
+.pop{position:absolute;left:8%;right:8%;top:30%;background:#f4f1f8;color:#111;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:14px;z-index:3}
+.pop[hidden]{display:none}
+.pop code{display:block;font:22px VT323,monospace;background:#ffd23f;padding:4px 8px;margin:8px 0}
+.card h2{font:400 15px/1.5 "Press Start 2P",monospace;color:var(--y);margin:0 0 14px}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cgrid section{background:#15111f;border:2px solid var(--line);padding:12px}
+.cgrid h3{font:400 10px/1.5 "Press Start 2P",monospace;color:var(--g);margin:0}
+.cgrid p{margin:8px 0 0}
+.cgrid code,.card code{color:var(--y);font:inherit}
+.legal{color:var(--dim);margin:12px 0 0}
+.quiz{margin-top:16px;border-top:3px dashed var(--line);padding-top:14px}
+.q{margin:0 0 10px;color:#fff}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:20px VT323,monospace;background:#231c33;color:#fff;border:2px solid var(--line);padding:8px 12px;min-height:44px;cursor:pointer}
+.opts button.right{border-color:var(--g);background:#0f3a24}
+.opts button.wrong{border-color:var(--r);background:#3a0f18}
+.fb{min-height:1.3em;margin:10px 0 0}
+.res{text-align:center}
+.res h2{font:400 clamp(14px,2.6vw,20px)/1.5 "Press Start 2P",monospace;color:var(--y);margin:0}
+.rank{font:400 clamp(12px,2vw,16px)/1.5 "Press Start 2P",monospace;color:var(--g);margin:10px 0 14px}
+.sum{margin:0 auto 14px;border-collapse:collapse;min-width:min(340px,100%)}
+.sum td{padding:4px 10px;border-bottom:1px solid var(--line);text-align:left}
+.sum td+td{text-align:right;white-space:nowrap;color:var(--y)}
+.sum .tot td{font-size:26px;color:var(--g)}
+.res form{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;margin-bottom:12px}
+.res input{background:#0e0a12;border:2px solid #5a4a6a;color:#fff;font:20px VT323,monospace;padding:6px 8px;min-height:44px;width:14em}
+.res h3{font:400 11px/1.4 "Press Start 2P",monospace;color:var(--y);margin:12px 0 8px}
+.lbo{display:inline-block;text-align:left;margin:0 0 14px;padding-left:1.6em;min-width:min(340px,100%)}
+.lbo li{padding:2px 0}
+.lbo li.me{color:var(--g)}
+.lbo span{float:right;color:var(--y);margin-left:16px}
+@media(max-width:700px){.split,.cgrid{grid-template-columns:minmax(0,1fr)}.hud h1{font-size:11px}.mb{padding:12px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hud">
+<h1>Operasi Glitch</h1>
+<div class="obj">Misi: <span id="obj">Tekan Mulai misi</span></div>
+<div class="nums"><span>Poin <b id="pts">1000</b></span><span>Waktu <b id="tm">00:00</b></span><button class="snd" id="snd" type="button" aria-label="Suara">♪ ON</button><button class="fsb" id="fsb" type="button" aria-label="Layar penuh">[ ]</button></div>
+</header>
+<div class="stage" id="stage">
+<canvas id="cv" width="320" height="192" aria-label="Peta kota pixel"></canvas>
+<div class="dlg" id="dlg" hidden><span class="who" id="dwho"></span><p id="dtxt"></p><small>Spasi / ketuk untuk lanjut</small></div>
+<div class="ctl"><div class="zone" id="zone"><div class="joy" id="joy"><div class="knob" id="knob"></div></div></div><button class="abtn" id="abtn" type="button" aria-label="Aksi">E</button></div>
+<div class="title" id="ttl"><div><h2>Operasi Glitch</h2><p>Dr. Glitch mau mematikan listrik satu kota malam ini. Jelajahi kota, temukan markasnya, bobol keamanannya, dan hentikan BLACKOUT.exe!</p><button class="go" id="start" type="button">Mulai misi</button></div></div>
+</div>
+<p class="help">Jalan: panah / WASD · Bicara & retas: E atau Spasi · Suara: M · Ikuti panah kuning</p>
+</main>
+<div class="modal" id="modal" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="bar"><span id="mt"></span><button id="mx" type="button" aria-label="Tutup">X</button></div><div class="mb" id="mb"></div></div></div>
+
+<script>
+{
+const T=16,MW=48,MH=32;let VW=320,VH=192;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=0,ROAD=1,SIDE=2,TREE=3,WATER=4,DIRT=5,LAIR=6,FENCE=7,GATE=8,BLD=9,FLOW=10,OBJ=11;
+const SOLID=new Set([TREE,WATER,FENCE,GATE,BLD,OBJ]);
+const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*69069)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295};
+const BLDS=[
+ {x:3,y:3,w:8,h:5,roof:'#2f5d8a',dark:'#244a6f',wall:'#d9d4c7',win:'#9fd8ff',name:'MARKAS SIBER',door:6,dc:'#3b2a1f'},
+ {x:13,y:3,w:5,h:4,roof:'#6d8f3a',dark:'#56722d',wall:'#e8dccb',win:'#ffe58a',name:'',door:15,dc:'#3b2a1f'},
+ {x:26,y:3,w:7,h:5,roof:'#c0563b',dark:'#9c432d',wall:'#f0e2c4',win:'#ffe58a',name:'KOPI BIT',door:29,dc:'#3b2a1f'},
+ {x:36,y:3,w:6,h:4,roof:'#3f7f8f',dark:'#306370',wall:'#ece6da',win:'#ffe58a',name:'TOKO',door:38,dc:'#3b2a1f'},
+ {x:10,y:16,w:8,h:5,roof:'#b8862e',dark:'#94691f',wall:'#f2eee4',win:'#9fd8ff',name:'SEKOLAH',door:14,dc:'#3b2a1f'},
+ {x:35,y:17,w:9,h:5,roof:'#2b2333',dark:'#1c1622',wall:'#4a3f55',win:'#ff5a5a',name:'GLITCH CORP',door:39,dc:'#7a1f2e'}
+];
+const LAMPS=[[32,17],[44,17],[32,28],[44,28]];
+const STREET=[[3,10],[9,10],[15,10],[27,10],[33,10],[39,10],[44,10],[4,13],[11,13],[17,13],[26,13],[34,13],[42,13],[20,4],[20,17],[20,26],[23,6],[23,18],[23,27]];
+let map=[];
+const S={m:0,score:1000,el:0,gate:false,started:false,flash:0};
+const P={x:6*T+8,y:9*T+12,dir:'d',flip:false,anim:0,moving:false};
+
+function buildMap(){
+ map=[];for(let y=0;y<MH;y++)map.push(new Array(MW).fill(G));
+ const set=(x,y,v)=>{if(x>=0&&y>=0&&x<MW&&y<MH)map[y][x]=v};
+ const rect=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,v)};
+ rect(1,10,46,10,SIDE);rect(1,13,46,13,SIDE);rect(20,1,20,30,SIDE);rect(23,1,23,30,SIDE);
+ rect(1,11,46,12,ROAD);rect(21,1,22,30,ROAD);
+ rect(3,16,8,20,WATER);
+ rect(31,16,45,29,LAIR);
+ rect(30,15,46,15,FENCE);rect(30,30,46,30,FENCE);rect(30,15,30,30,FENCE);rect(46,15,46,30,FENCE);
+ set(30,22,S.gate?DIRT:GATE);
+ rect(24,22,29,22,DIRT);rect(6,8,6,9,DIRT);rect(15,7,15,9,DIRT);rect(29,8,29,9,DIRT);rect(38,7,38,9,DIRT);rect(14,21,19,21,DIRT);
+ for(const b of BLDS)rect(b.x,b.y,b.x+b.w-1,b.y+b.h-1,BLD);
+ set(33,26,OBJ);set(29,21,OBJ);for(const l of LAMPS)set(l[0],l[1],OBJ);
+ rect(0,0,47,0,TREE);rect(0,31,47,31,TREE);rect(0,0,0,31,TREE);rect(47,0,47,31,TREE);
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+  if(map[y][x]!==G)continue;
+  let ok=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=map[y+j][x+i];if(v!==G&&v!==TREE&&v!==FLOW)ok=false}
+  const h=hash(x,y,3);
+  if(ok&&h<.09)map[y][x]=TREE;else if(h>.94)map[y][x]=FLOW;
+ }
+ map[8][8]=G;map[9][25]=G;
+ paint();makeLights();
+}
+
+const mc=document.createElement('canvas');mc.width=MW*T;mc.height=MH*T;const m=mc.getContext('2d');
+const px=(c,x,y,w=1,h=1)=>{m.fillStyle=c;m.fillRect(x,y,w,h)};
+function grass(x,y,tx,ty){px('#5fae4c',x,y,16,16);for(let k=0;k<5;k++)px(k%2?'#4f9a3f':'#73c25e',x+Math.floor(hash(tx,ty,k)*15),y+Math.floor(hash(tx,ty,k+9)*14),1,2)}
+function tile(tx,ty){
+ const v=map[ty][tx],x=tx*T,y=ty*T;
+ if(v===G||v===TREE||v===FLOW)grass(x,y,tx,ty);
+ if(v===FLOW){const c=['#ffd23f','#ff7aa8','#ffffff'][Math.floor(hash(tx,ty,5)*3)];const fx=x+4+Math.floor(hash(tx,ty,6)*7),fy=y+4+Math.floor(hash(tx,ty,7)*7);px(c,fx-1,fy,3,1);px(c,fx,fy-1,1,3);px('#c0392b',fx,fy,1,1)}
+ if(v===TREE){
+  px('#3e8a35',x+3,y+12,10,3);px('#6b4226',x+6,y+10,4,5);px('#4f3019',x+8,y+10,2,5);
+  const rows=[[1,5,6],[2,3,10],[3,2,12],[4,1,14],[5,1,14],[6,1,14],[7,1,14],[8,2,12],[9,3,10],[10,5,6]];
+  for(const r of rows)px('#2f6b32',x+r[1],y+r[0],r[2],1);
+  for(const r of rows.slice(1,7))px('#3f8a3c',x+r[1]+1,y+r[0],r[2]-4,1);
+  px('#62b356',x+4,y+3,3,2);px('#62b356',x+3,y+5,2,1);
+ }
+ if(v===ROAD){px('#3d414c',x,y,16,16);for(let k=0;k<3;k++)px('#474b57',x+Math.floor(hash(tx,ty,k)*14),y+Math.floor(hash(tx,ty,k+4)*14),2,1);
+  if(ty===12&&(tx<20||tx>23))px('#e8c547',x+4,y-1,8,2);
+  if(tx===22&&(ty<10||ty>13))px('#e8c547',x-1,y+4,2,8)}
+ if(v===SIDE){px('#c4bba8',x,y,16,16);const c='#ada592';px(c,x,y,16,1);px(c,x,y+8,16,1);px(c,x,y,1,16);px(c,x+8,y,1,16)}
+ if(v===WATER){px('#2f86c9',x,y,16,16);if(ty>0&&map[ty-1][tx]!==WATER)px('#256fa8',x,y,16,3);px('#5fb0ea',x+Math.floor(hash(tx,ty,1)*10),y+5+Math.floor(hash(tx,ty,2)*8),4,1);px('#5fb0ea',x+Math.floor(hash(tx,ty,3)*10),y+4,3,1)}
+ if(v===DIRT||v===GATE){px('#c79a5e',x,y,16,16);for(let k=0;k<4;k++)px(k%2?'#b0864e':'#d9b37c',x+Math.floor(hash(tx,ty,k)*15),y+Math.floor(hash(tx,ty,k+7)*15),2,1)}
+ if(v===LAIR||v===OBJ&&tx>30){px((tx+ty)%2?'#3a3242':'#40374a',x,y,16,16);px('#2c2533',x,y,16,1);px('#2c2533',x,y,1,16);if(hash(tx,ty,8)<.08)px('#6b2a3c',x+6,y+6,4,4)}
+ if(v===OBJ&&tx<=30)grass(x,y,tx,ty);
+ if(v===FENCE){grass(x,y,tx,ty);
+  if(ty===15||ty===30){px('#5a5563',x,y+5,16,2);px('#5a5563',x,y+10,16,2);px('#26232c',x+1,y+2,3,12);px('#26232c',x+12,y+2,3,12);px('#7a7585',x+1,y+2,3,1);px('#7a7585',x+12,y+2,3,1)}
+  else{px('#5a5563',x+6,y,4,16);px('#7a7585',x+6,y,1,16);px('#26232c',x+5,y+1,6,3);px('#26232c',x+5,y+9,6,3)}}
+ if(v===GATE){px('#26232c',x+5,y,6,16);px('#b3263a',x+4,y,8,16);for(let i=0;i<4;i++)px('#ffd23f',x+4,y+i*4+1,8,2)}
+ if(v===DIRT&&tx===30){px('#26232c',x+5,y,6,2);px('#26232c',x+5,y+14,6,2)}
+}
+function bld(b){
+ const X=b.x*T,Y=b.y*T,W=b.w*T,R=(b.h-1)*T,FY=Y+R;
+ px(b.roof,X,Y,W,R);
+ for(let yy=Y+5,i=0;yy<Y+R-2;yy+=5,i++){px(b.dark,X,yy,W,1);for(let xx=X+(i%2?4:0);xx<X+W;xx+=8)px(b.dark,xx,yy-4,1,4)}
+ m.fillStyle='rgba(255,255,255,.18)';m.fillRect(X,Y,W,2);
+ m.fillStyle='rgba(0,0,0,.35)';m.fillRect(X,FY-3,W,3);
+ px(b.wall,X,FY,W,T);m.fillStyle='rgba(0,0,0,.2)';m.fillRect(X,FY+T-2,W,2);
+ for(let c=b.x;c<b.x+b.w;c++){if(c===b.door||(c-b.x)%2===0)continue;const wx=c*T+3,wy=FY+3;px('#3b3340',wx-1,wy-1,12,10);px(b.win,wx,wy,10,8);px('rgba(255,255,255,.5)',wx+1,wy+1,3,2);px('#3b3340',wx+4,wy,1,8)}
+ const dx=b.door*T;px('#2a1d15',dx+2,FY+1,12,15);px(b.dc,dx+3,FY+2,10,14);px('#ffd23f',dx+10,FY+9,1,2);
+ if(b.name==='GLITCH CORP'){px('#9aa3b2',X+W-14,Y+2,2,10);px('#ff4d5e',X+W-15,Y+1,4,3)}
+ if(b.name){m.font='8px "Press Start 2P"';m.textAlign='center';m.textBaseline='middle';m.fillStyle='#000';m.fillText(b.name,X+W/2+1,Y+R/2+1);m.fillStyle='#fff';m.fillText(b.name,X+W/2,Y+R/2)}
+}
+function objs(){
+ let x=33*T,y=26*T;px('#000',x+2,y+14,12,2);px('#22262e',x+3,y+1,10,12);px('#39ff8f',x+4,y+2,8,7);px('#1e9e58',x+4,y+4,8,1);px('#1e9e58',x+4,y+7,8,1);px('#22262e',x+6,y+13,4,3);
+ x=29*T;y=21*T;px('#55555e',x+7,y+8,2,8);px('#22262e',x+3,y+1,10,9);px(S.gate?'#39ff8f':'#ff4d5e',x+5,y+3,2,2);px('#ffd23f',x+9,y+3,2,2);px('#9aa3b2',x+5,y+6,6,2);
+ for(const l of STREET){x=l[0]*T;y=l[1]*T;px('rgba(0,0,0,.3)',x+11,y+14,4,2);px('#2a2a33',x+12,y+3,2,12);px('#2a2a33',x+7,y+2,7,2);px('#fff0b8',x+7,y+4,4,2)}
+ for(const l of LAMPS){x=l[0]*T;y=l[1]*T;px('rgba(255,77,94,.25)',x+1,y,14,10);px('#26232c',x+7,y+5,2,11);px('#ff4d5e',x+5,y+2,6,4);px('#ffb3bb',x+6,y+3,2,1)}
+}
+function paint(){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)tile(x,y);for(const b of BLDS)bld(b);objs()}
+
+const HEAD={
+ d:["....HHHH....","...HhhhhH...","..HhhhhhhH..","..HssssssH..","..HsessesH..","..HssssssH.."],
+ u:["....HHHH....","...HhhhhH...","..HhhhhhhH..","..HhhhhhhH..","..HhhhhhhH..","..HHhhhhHH.."],
+ s:["....HHHH....","...HhhhhH...","..HhhhhhhH..","..HhhhsssH..","..HhhhsseH..","..HhhhsssH.."]};
+const BODY=["..hhhhhhhh..",".hhhhhhhhhh.",".shhhhhhhhs.",".shhhhhhhhs.","..hhhhhhhh..","..pppppppp..","..ppp..ppp..","..ppp..ppp..","..bbb..bbb..","............"];
+function legs(f){const b=BODY.slice();if(f===1){b[8]="..bbb..ppp..";b[9]="........bbb."}if(f===2){b[8]="..ppp..bbb..";b[9]="..bbb......."}return b}
+function mk(rows,pal){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch]){g.fillStyle=pal[ch];g.fillRect(x,y,1,1)}}));return c}
+function chars(pal){const o={};for(const d of ['d','u','s'])o[d]=[0,1,2].map(f=>mk(HEAD[d].concat(legs(f)),pal));return o}
+const SPR={
+ agen:chars({H:'#0f5f57',h:'#1fae98',s:'#f1c08f',e:'#1b1b2a',p:'#2d3557',b:'#111'}),
+ kmd:chars({H:'#1b2850',h:'#34508f',s:'#b97a4e',e:'#1b1b2a',p:'#1b2850',b:'#111'}),
+ budi:chars({H:'#9a3f12',h:'#e27a3a',s:'#f1c08f',e:'#1b1b2a',p:'#3a5fa0',b:'#111'})};
+const ROB=mk([".....r......",".....g......","..gggggggg..",".gGGGGGGGGg.",".gGkkkkkkGg.",".gGkRkkRkGg.",".gGkkkkkkGg.",".gGGGGGGGGg.","..gggggggg..","..g.g..g.g..","..gg....gg..","............"],{g:'#5b6270',G:'#9aa3b2',k:'#1a1d24',R:'#ff3b3b',r:'#ff3b3b'});
+const NPCS=[{id:'kmd',x:8*T+8,y:8*T+14,spr:'kmd'},{id:'budi',x:25*T+8,y:9*T+14,spr:'budi'}];
+const ROBOTS=[{ax:31*T+8,bx:44*T+8,y:24*T+12,sp:45,v:0,x:0},{x:36*T+8,ay:22*T+12,by:28*T+12,sp:32,v:.5,y:0}];
+const ITEMS=[
+ {id:'kmd',x:8*T+8,y:8*T+6},{id:'budi',x:25*T+8,y:9*T+6},{id:'kafe',x:29*T+8,y:7*T+8},{id:'panel',x:29*T+8,y:21*T+8},
+ {id:'kios',x:33*T+8,y:26*T+8},{id:'mansion',x:39*T+8,y:21*T+8},{id:'hq',x:6*T+8,y:7*T+8},{id:'rumah',x:15*T+8,y:6*T+8},
+ {id:'sekolah',x:14*T+8,y:20*T+8},{id:'toko',x:38*T+8,y:6*T+8}];
+const TARGET=['kmd','kafe','panel','kios','mansion'];
+const OBJ_TXT=['Temui Komandan Rina di depan Markas Siber','Selidiki WiFi di Kafe Kopi Bit','Bobol panel gerbang Glitch Corp di tenggara kota','Hindari robot, retas kios papan minion','Masuk ke ruang server lewat pintu utama','Lawan GLITCH.CORE di inti server','Misi selesai!'];
+
+/* ---------- input ---------- */
+const keys=new Set();
+const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+const typing=e=>/INPUT|TEXTAREA/.test(e.target.tagName);
+document.addEventListener('keydown',e=>{
+ if(typing(e))return;
+ if(!$('modal').hidden){if(e.key==='Escape'&&!$('mx').hidden)closeModal();return}
+ if(KM[e.code]){keys.add(KM[e.code]);e.preventDefault()}
+ if(e.code==='KeyM')toggleSnd();
+ if(e.code==='KeyE'||e.code==='Space'||e.code==='Enter'){if(e.target.tagName==='BUTTON'&&e.code!=='KeyE')return;e.preventDefault();act()}
+});
+document.addEventListener('keyup',e=>{if(KM[e.code])keys.delete(KM[e.code])});
+window.addEventListener('blur',()=>{keys.clear();JOY.id=null;JOY.x=JOY.y=0});
+/* kontrol layar sentuh */
+let MOB=false;const JOY={id:null,ox:0,oy:0,x:0,y:0};
+const joyHome=()=>{const z=$('zone').getBoundingClientRect();$('joy').style.left=Math.max(90,z.width*.28)+'px';$('joy').style.top=(z.height-100)+'px';$('knob').style.transform=''};
+function setMob(on){if(on===MOB)return;MOB=on;document.documentElement.classList.toggle('mob',on);fit();joyHome()}
+const zone=$('zone');
+zone.addEventListener('pointerdown',e=>{e.preventDefault();if(JOY.id!==null)return;JOY.id=e.pointerId;try{zone.setPointerCapture(e.pointerId)}catch(_){}const z=zone.getBoundingClientRect();JOY.ox=e.clientX-z.left;JOY.oy=e.clientY-z.top;JOY.x=JOY.y=0;$('joy').style.left=JOY.ox+'px';$('joy').style.top=JOY.oy+'px';zone.classList.add('on')});
+zone.addEventListener('pointermove',e=>{if(e.pointerId!==JOY.id)return;e.preventDefault();const z=zone.getBoundingClientRect();let dx=e.clientX-z.left-JOY.ox,dy=e.clientY-z.top-JOY.oy;const l=Math.hypot(dx,dy),R=48;if(l>R){dx=dx/l*R;dy=dy/l*R}JOY.x=dx/R;JOY.y=dy/R;$('knob').style.transform=`translate(${dx}px,${dy}px)`});
+const joyEnd=e=>{if(e.pointerId!==JOY.id)return;JOY.id=null;JOY.x=JOY.y=0;zone.classList.remove('on');joyHome()};
+for(const t of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(t,joyEnd);
+const ab=$('abtn');
+ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.classList.add('down');act()});
+for(const t of ['pointerup','pointercancel','pointerleave'])ab.addEventListener(t,()=>ab.classList.remove('down'));
+ab.addEventListener('click',e=>{if(e.detail===0)act()});
+for(const el of [$('stage'),document.querySelector('.ctl')])el.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(e.target.closest&&e.target.closest('.stage'))e.preventDefault()});
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;try{const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+$('fsb').addEventListener('click',()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else goFull()});
+function fit(){
+ if(MOB){const w=innerWidth,h=innerHeight,s=Math.max(1,Math.round(Math.min(w,h)/195));VW=Math.ceil(w/s);VH=Math.ceil(h/s)}else{VW=320;VH=192}
+ if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH}
+}
+addEventListener('resize',()=>{fit();joyHome()});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fit()});
+const coarse=matchMedia('(pointer:coarse)');
+setMob(coarse.matches||navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches);
+addEventListener('touchstart',()=>setMob(true),{once:true,passive:true});
+$('dlg').addEventListener('click',next);
+$('start').addEventListener('click',()=>{auInit();if(MOB)goFull();$('ttl').hidden=true;S.started=true;say([['Agen','Laptop siap, surat tugas siap. Komandan Rina sudah menunggu di depan Markas Siber.']])});
+
+/* ---------- dialog ---------- */
+const COL={'Agen':'#39ff8f','Komandan Rina':'#7fb6ff','Komandan Rina (radio)':'#7fb6ff','Budi':'#ffb37a','Dr. Glitch (speaker)':'#ff4d5e','Dr. Glitch':'#ff4d5e'};
+let dq=[],dcb=null,dfull='',dshown=0,dtimer=0;
+const dlgOpen=()=>!$('dlg').hidden;
+function say(lines,cb){dq=lines.slice();dcb=cb||null;dshown=dfull.length;$('dlg').hidden=true;next()}
+function next(){
+ if(dlgOpen()&&dshown<dfull.length){dshown=dfull.length;$('dtxt').textContent=dfull;clearInterval(dtimer);return}
+ const l=dq.shift();
+ if(!l){$('dlg').hidden=true;const c=dcb;dcb=null;if(c)c();return}
+ $('dlg').hidden=false;$('dwho').textContent=l[0];$('dwho').style.color=COL[l[0]]||'#ffd23f';
+ dfull=l[1];dshown=0;$('dtxt').textContent='';clearInterval(dtimer);const who=l[0];let tk=0;
+ dtimer=setInterval(()=>{dshown+=2;$('dtxt').textContent=dfull.slice(0,dshown);if(tk++%3===0&&dfull[dshown-1]&&dfull[dshown-1]!==' ')blip(who);if(dshown>=dfull.length)clearInterval(dtimer)},22);
+}
+
+/* ---------- modal ---------- */
+let cdTimer=0;
+function openModal(title,html,closable=true){keys.clear();AU.tense=/Laptop|Panel|Kios|Ruang Server/.test(title);$('mt').textContent=title;$('mb').innerHTML=html;$('mx').hidden=!closable;$('modal').hidden=false;$('mb').scrollTop=0}
+function closeModal(){clearInterval(cdTimer);$('modal').hidden=true;$('mb').innerHTML='';if(document.activeElement)document.activeElement.blur()}
+$('mx').addEventListener('click',closeModal);
+function addScore(n){S.score=Math.max(0,S.score+n)}
+function term(el,prompt,onCmd){
+ el.innerHTML=`<div class="out"></div><form class="inl"><label>${prompt}</label><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ketik perintah"></form>`;
+ const out=el.querySelector('.out'),inp=el.querySelector('input');inp.addEventListener('keydown',()=>sfx('key'));
+ const print=(t,c='')=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight};
+ const seq=(lines,cb,c='')=>{let i=0;inp.disabled=true;const go=()=>{if(i<lines.length){print(lines[i++],c);setTimeout(go,420)}else{inp.disabled=false;inp.focus();if(cb)cb()}};go()};
+ el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();inp.value='';print(prompt+' '+v,'me');if(!v)return;const [c,...a]=v.split(/\s+/);onCmd(c.toLowerCase(),a,{print,seq,out})});
+ setTimeout(()=>inp.focus(),60);
+ return {print,seq};
+}
+function steps(id,list,k){$(id).innerHTML=list.map((s,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${s[0]}</li>`).join('')}
+function hintBox(list){
+ let n=0;$('hint').addEventListener('click',()=>{if(n>=list.length)return;addScore(-20);$('hints').insertAdjacentHTML('beforeend',`<li>${list[n++]}</li>`);if(n>=list.length)$('hint').hidden=true});
+}
+
+/* ---------- Kartu ilmu ---------- */
+const CARDS={
+ lan:{t:'Kartu Ilmu: LAN & Alamat IP',a:'LAN (Local Area Network) adalah jaringan komputer di area kecil seperti rumah, sekolah, atau kafe. Setiap perangkat punya alamat IP, seperti nomor rumah, misalnya <code>192.168.1.23</code>.',b:'Drone Dr. Glitch ikut tersambung ke WiFi kafe yang tanpa password. Karena kita berada di LAN yang sama, perangkatnya terlihat saat kita memindai jaringan.',c:'Hati-hati memakai WiFi publik yang terbuka. Jangan login ke akun penting di sana, dan pastikan website memakai HTTPS (ikon gembok).',q:'Angka 192.168.1.23 disebut apa?',o:['Alamat IP','Password WiFi','Nama website'],k:0},
+ sql:{t:'Kartu Ilmu: SQL Injection',a:'SQL adalah bahasa untuk bertanya ke database. SQL Injection terjadi kalau isian pengguna langsung digabung ke perintah SQL, sehingga penyerang bisa mengubah arti perintahnya.',b:'Isian <code>\' OR \'1\'=\'1</code> membuat syaratnya menjadi "password benar ATAU 1 sama dengan 1". Karena 1=1 selalu benar, database langsung membuka akses.',c:'Programmer harus memakai <i>prepared statement</i> (query berparameter) dan memeriksa input. Dengan begitu, isian pengguna dianggap data biasa, bukan perintah.',q:'Kenapa \' OR \'1\'=\'1 bisa membuka gerbang?',o:['Karena 1=1 selalu benar','Karena password-nya memang 1','Karena gerbangnya rusak'],k:0},
+ xss:{t:'Kartu Ilmu: XSS (Cross-Site Scripting)',a:'XSS terjadi saat website menampilkan tulisan pengguna apa adanya sebagai HTML. Kode <code>&lt;script&gt;</code> di dalamnya ikut berjalan di browser orang lain yang membuka halaman itu.',b:'Komentarmu berisi script. Saat Dr. Glitch membuka papan, script itu berjalan di browsernya dan membocorkan token sesi admin miliknya.',c:'Website harus meng-escape tulisan pengguna (mengubah <code>&lt;</code> menjadi <code>&amp;lt;</code>) sebelum ditampilkan, dan memakai Content Security Policy.',q:'Bagaimana cara website mencegah XSS?',o:['Meng-escape tulisan pengguna sebelum ditampilkan','Memperbesar ukuran huruf','Menambah banyak gambar'],k:0},
+ pass:{t:'Kartu Ilmu: Password Lemah',a:'Password lemah mudah ditebak, apalagi kalau dibuat dari info pribadi seperti nama hewan peliharaan dan tahun lahir yang bisa dilihat orang lain.',b:'Catatan minion dan foto kucing cukup untuk menebak password <code>kiki2019</code>. Dr. Glitch kalah karena kebiasaan kecil yang ceroboh.',c:'Pakai password panjang dan acak (gabungan kata, angka, simbol), jangan ditulis sembarangan, jangan dipakai ulang, dan aktifkan verifikasi dua langkah (2FA).',q:'Password mana yang paling kuat?',o:['kiki2019','Pelangi!Rak7#Sepatu','123456'],k:1}};
+function card(key,cb){
+ const c=CARDS[key];let first=true;
+ openModal('Kartu Ilmu',`<div class="card"><h2>${c.t}</h2><div class="cgrid"><section><h3>Apa itu?</h3><p>${c.a}</p></section><section><h3>Yang barusan terjadi</h3><p>${c.b}</p></section><section><h3>Cara bertahan</h3><p>${c.c}</p></section></div><p class="legal">Ingat: teknik ini hanya boleh dicoba di simulasi atau lab latihan. Meretas sistem orang lain tanpa izin melanggar hukum (UU ITE).</p><div class="quiz"><p class="q">Kuis kilat: ${c.q}</p><div class="opts" id="opts">${c.o.map((o,i)=>`<button type="button" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="fb" id="fb"></p><button type="button" class="go" id="cnext" hidden>Lanjut misi</button></div></div>`,false);
+ $('opts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(+b.dataset.i===c.k){sfx('ok');b.classList.add('right');for(const x of $('opts').children)x.disabled=true;
+   if(first){addScore(100);$('fb').textContent='Benar! +100 poin.'}else $('fb').textContent='Benar! (tanpa bonus)';
+   $('cnext').hidden=false;$('cnext').focus()}
+  else{first=false;sfx('bad');b.classList.add('wrong');b.disabled=true;$('fb').textContent='Belum tepat, coba lagi.'}
+ });
+ $('cnext').addEventListener('click',()=>{closeModal();cb()});
+}
+
+/* ---------- Misi 1: LAN ---------- */
+const DEV=[['192.168.1.1','router-kopibit','router kafe'],['192.168.1.7','HP-Budi','ponsel'],['192.168.1.12','Laptop-Kasir','laptop'],['192.168.1.19','Tablet-Sari','tablet'],['192.168.1.23','GL1TCH-DRN-01','??? tidak dikenal'],['192.168.1.30','Laptop-Agen','kamu']];
+function lanMission(){
+ openModal('Laptop Agen: WiFi Kafe Kopi Bit',`<div class="split"><div class="term" id="tw"></div><aside class="notes"><h3>Catatan misi</h3><ol id="st"></ol><p class="tip" id="tip"></p><p>Perintah: <code>help</code>, <code>wifi</code>, <code>connect</code>, <code>scan</code>, <code>ping</code>, <code>trace</code>, <code>clear</code></p></aside></div>`);
+ const st={con:false,scan:false,done:false};
+ const L=[['Sambung ke WiFi kafe','Ketik wifi untuk melihat daftar WiFi, lalu connect KopiBit_Free'],['Pindai perangkat di LAN','Ketik scan untuk melihat semua perangkat di jaringan yang sama'],['Lacak perangkat mencurigakan','Ketik trace lalu alamat IP perangkat yang aneh, misalnya trace 192.168.1.5']];
+ const draw=()=>{const k=st.done?3:st.scan?2:st.con?1:0;steps('st',L,k);$('tip').textContent=k<3?L[k][1]:'Target ditemukan! Tekan tombol di terminal.'};draw();
+ const t=term($('tw'),'agen@laptop:~$',(c,a,{print,seq,out})=>{
+  const need=()=>{if(!st.con){print('Belum terhubung ke jaringan. Ketik wifi dulu.','warn');return true}return false};
+  if(c==='help')seq(['wifi            lihat daftar WiFi','connect <nama>  sambung ke WiFi','ipconfig        lihat alamat IP kamu','scan            pindai perangkat di LAN','ping <ip>       cek perangkat aktif','trace <ip>      lacak tujuan data perangkat','clear           bersihkan layar'],null,'sys');
+  else if(c==='wifi')seq(['Jaringan ditemukan:','  KopiBit_Free    terbuka, tanpa password','  KopiBit_Staff   terkunci','  GL1TCH_HIDDEN   tersembunyi'],null,'sys');
+  else if(c==='connect'){const n=(a[0]||'').toLowerCase();
+   if(n==='kopibit_free'){st.con=true;draw();seq(['Menghubungkan...','Terhubung! IP kamu: 192.168.1.30','Sekarang kamu satu LAN dengan semua pengunjung kafe.'],null,'ok')}
+   else if(n==='kopibit_staff')print('Jaringan ini butuh password. Coba yang terbuka.','warn');
+   else if(n==='gl1tch_hidden')print('Jaringan tersembunyi menolak koneksi.','warn');
+   else print('WiFi tidak ditemukan. Cek nama dengan perintah wifi.','warn')}
+  else if(c==='ipconfig')print(st.con?'IP kamu: 192.168.1.30   Router: 192.168.1.1':'Belum terhubung.',st.con?'ok':'warn');
+  else if(c==='scan'){if(need())return;st.scan=true;draw();seq(['Memindai 192.168.1.0/24 ...','IP              NAMA            JENIS',...DEV.map(d=>d[0].padEnd(16)+d[1].padEnd(16)+d[2]),'Selesai. 6 perangkat aktif.'])}
+  else if(c==='ping'){if(need())return;const d=DEV.find(x=>x[0]===a[0]);if(d)seq([`Balasan dari ${d[0]}: waktu=3ms`,`Balasan dari ${d[0]}: waktu=4ms`],null,'ok');else print('Waktu habis. Tidak ada perangkat di alamat itu.','warn')}
+  else if(c==='trace'){if(need())return;const d=DEV.find(x=>x[0]===a[0]);
+   if(!d)print('Alamat tidak ditemukan. Lihat daftar IP dengan scan.','warn');
+   else if(d[0]!=='192.168.1.23')print(d[0]==='192.168.1.30'?'Itu laptopmu sendiri.':'Ini perangkat pengunjung biasa. Bukan target, jangan diganggu.','sys');
+   else seq(['Melacak 192.168.1.23 ...','Perangkat  : drone GL1TCH-DRN-01','Kirim data : 10.66.6.1 (server-glitch)','Lokasi     : Jl. Bayangan No. 13, tenggara kota','>> TARGET DITEMUKAN: markas Dr. Glitch!'],()=>{st.done=true;draw();sfx('ok');
+    const b=document.createElement('button');b.className='go';b.type='button';b.textContent='Simpan temuan';b.style.margin='10px';out.appendChild(b);out.scrollTop=out.scrollHeight;b.focus();
+    b.addEventListener('click',()=>card('lan',()=>{S.m=2;say([['Komandan Rina (radio)','Kerja bagus, Agen! Markas Dr. Glitch ada di tenggara kota, di balik pagar besi.'],['Komandan Rina (radio)','Gerbangnya dikunci panel login. Coba periksa panel itu.']])}))},'ok')}
+  else if(c==='clear')out.innerHTML='';
+  else print('Perintah tidak dikenal. Ketik help.','warn');
+ });
+ t.print('Laptop Agen v2.6. Ketik help untuk melihat perintah.','sys');
+}
+
+/* ---------- Misi 2: SQL Injection ---------- */
+function sqlMission(){
+ openModal('Panel Gerbang Glitch Corp',`<div class="split"><div class="browser"><div class="url">http://gerbang.glitchcorp.lan/login</div><div class="page"><h3>GLITCH GATE v1.0</h3><p class="small">Khusus minion. Penyusup akan disetrum (bercanda... mungkin).</p><form id="lf"><label for="lu">Username</label><input id="lu" autocomplete="off" spellcheck="false" autocapitalize="off"><label for="lp">Password</label><input id="lp" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="go" type="submit">Masuk</button></form><p class="msg" id="lmsg"></p></div><div class="dbg"><b>Bocoran mode debug (minion lupa mematikannya):</b><pre id="qry"></pre></div></div><aside class="notes"><h3>Catatan misi</h3><p>Panel ini mengecek username dan password ke database memakai perintah SQL. Perhatikan bocoran query di bawah form: isianmu ikut masuk ke perintahnya!</p><button type="button" id="hint" class="ghost">Minta petunjuk (-20 poin)</button><ol id="hints" class="hints"></ol></aside></div>`);
+ const inj=s=>/'\s*or\s*'?(\w+)'?\s*=\s*'?\1/i.test(s)||/'\s*(--|#)/.test(s);
+ let fails=0,done=false;
+ const q=()=>{const u=$('lu').value,p=$('lp').value;$('qry').innerHTML=`SELECT * FROM minion\nWHERE username = '<mark>${esc(u)}</mark>'\n  AND password = '<mark>${esc(p)}</mark>';`+(done?`\n<span class="true">-- '1'='1' selalu BENAR, semua baris lolos!</span>`:'')};
+ $('lu').addEventListener('input',q);$('lp').addEventListener('input',q);q();
+ hintBox(['Lihat bocoran query. Isianmu diletakkan di antara tanda kutip \' ... \'.','Kalau kamu mengetik tanda kutip sendiri, kamu bisa "keluar" dari teks dan menambah syarat baru ke perintah SQL.',"Isi password dengan:  ' OR '1'='1"]);
+ $('lf').addEventListener('submit',e=>{e.preventDefault();if(done)return;
+  if(inj($('lu').value)||inj($('lp').value)){done=true;q();$('lmsg').className='msg good';$('lmsg').textContent='AKSES DITERIMA. Gerbang terbuka!';sfx('ok');
+   const b=document.createElement('button');b.className='go';b.type='button';b.textContent='Lanjut';$('lmsg').after(b);b.focus();
+   b.addEventListener('click',()=>{S.gate=true;buildMap();card('sql',()=>{S.m=3;say([['Dr. Glitch (speaker)','HAH! Kamu bisa membuka gerbangku? Robot-robot penjagaku akan menangkapmu!'],['Komandan Rina (radio)','Jangan masuk ke lingkaran merah robot. Cari kios papan minion di halaman untuk mencuri token admin.']])})})}
+  else{fails++;sfx('bad');$('lmsg').className='msg bad';$('lmsg').textContent=`AKSES DITOLAK. Username atau password salah. (percobaan ${fails})`+(fails>=2?' Butuh bantuan? Coba tombol petunjuk.':'')}
+ });
+ setTimeout(()=>$('lu').focus(),60);
+}
+
+/* ---------- Misi 3: XSS ---------- */
+function xssMission(){
+ openModal('Kios Papan Minion',`<div class="split"><div class="browser"><div class="url">http://papan.glitchcorp.lan</div><div class="page"><h3>Papan Pengumuman Minion</h3><p class="small">Dr. Glitch membaca papan ini setiap ada komentar baru.</p><ul class="cm" id="cm"><li><b>Minion #07</b>Bos, kopi di dapur habis lagi.</li><li><b>Minion #12</b>Robot R-2 menabrak pot bunga. Lagi.</li><li><b>Minion #03</b>Jangan lupa: BLACKOUT jam 8 malam!</li></ul><form id="cf"><label for="ci">Tulis komentar</label><textarea id="ci" rows="2" spellcheck="false" autocapitalize="off"></textarea><button class="go" type="submit">Kirim</button></form><div class="pop" id="pop" hidden></div></div></div><aside class="notes"><h3>Catatan misi</h3><p>Kita butuh token sesi admin milik Dr. Glitch. Apakah papan ini menampilkan komentar sebagai teks biasa... atau sebagai kode HTML?</p><p class="tip" id="xmsg">Coba kirim komentar dulu.</p><button type="button" id="hint" class="ghost">Minta petunjuk (-20 poin)</button><ol id="hints" class="hints"></ol></aside></div>`);
+ hintBox(['Coba tulis &lt;b&gt;halo&lt;/b&gt;. Apakah tulisannya jadi tebal?','Kalau HTML dijalankan, kode JavaScript di dalam tag &lt;script&gt; juga ikut dijalankan di browser pembaca.','Tulis: &lt;script&gt;alert(document.cookie)&lt;/script&gt;']);
+ let done=false;
+ $('cf').addEventListener('submit',e=>{e.preventDefault();if(done)return;const v=$('ci').value.trim();if(!v)return;$('ci').value='';
+  const li=document.createElement('li');
+  if(/<\s*script|\bon\w+\s*=|javascript:/i.test(v)){done=true;li.innerHTML='<b>Tamu</b><em>(komentar tampak kosong)</em>';$('cm').appendChild(li);
+   $('xmsg').textContent='Komentar terkirim, tapi isinya tidak kelihatan. Browser menganggapnya kode, bukan teks!';
+   setTimeout(()=>{$('xmsg').textContent='Dr. Glitch sedang membuka papan...'},1300);
+   setTimeout(()=>{sfx('ok');$('pop').hidden=false;$('pop').innerHTML='<b>papan.glitchcorp.lan berkata:</b><code>sesi_admin = GLX-7731</code><p style="margin:0 0 10px">Script-mu berjalan di browser Dr. Glitch dan membocorkan token sesinya.</p><button class="go" type="button" id="tok">Ambil token</button>';$('tok').focus();
+    $('tok').addEventListener('click',()=>card('xss',()=>{S.m=4;say([['Agen','Token admin GLX-7731 didapat! Pintu utama pasti bisa dibuka dengan ini.'],['Komandan Rina (radio)','Cepat masuk ke ruang server lewat pintu utama. Waktu kita tidak banyak!']])}))},2800)}
+  else if(/<\/?(b|i|u|h1|h2|mark|big|marquee)>/i.test(v)){li.innerHTML='<b>Tamu</b>'+esc(v).replace(/&lt;(\/?)(b|i|u|h1|h2|mark|big|marquee)&gt;/gi,'<$1$2>');$('cm').appendChild(li);
+   $('xmsg').textContent='Lihat! Tag HTML-mu dijalankan, bukan ditampilkan sebagai teks. Papan ini tidak meng-escape tulisan. Bagaimana kalau isinya kode JavaScript?'}
+  else{li.innerHTML='<b>Tamu</b>'+esc(v);$('cm').appendChild(li);$('xmsg').textContent='Komentar tampil biasa. Coba tulis kode HTML, misalnya <b>halo</b>.'}
+ });
+ setTimeout(()=>$('ci').focus(),60);
+}
+
+/* ---------- Misi 4: ruang server ---------- */
+const FILES={
+ 'catatan_minion.txt':['Catatan Minion #07:','Bos lupa password lagi! Katanya password-nya:','nama kucing kesayangannya + tahun lahir kucingnya.','Semua huruf kecil, tanpa spasi.'],
+ 'foto_kucing.txt':['[FOTO] Kucing oranye gendut tidur di atas keyboard.','Kalungnya bertuliskan: KIKI','Di balik foto: "Selamat ulang tahun ke-7, Kiki! (lahir 2019)"'],
+ 'jadwal.txt':['JADWAL DR. GLITCH','19:00  makan malam','20:00  jalankan BLACKOUT.exe -> listrik kota padam','20:05  tertawa jahat'],
+ 'BLACKOUT.exe':null};
+function finalMission(){
+ openModal('Ruang Server Glitch Corp',`<div class="split"><div><div class="alarm">BLACKOUT.exe aktif dalam <b id="cd">02:00</b></div><div class="term" id="tw"></div></div><aside class="notes"><h3>Catatan misi</h3><ol id="st"></ol><p class="tip" id="tip"></p><p>Perintah: <code>help</code>, <code>ls</code>, <code>cat</code>, <code>login</code>, <code>status</code>, <code>stop</code></p></aside></div>`);
+ const st={ls:false,read:false,login:false,done:false};
+ const L=[['Lihat isi folder','Ketik ls untuk melihat file di server'],['Baca file petunjuk','Ketik cat lalu nama file, misalnya cat jadwal.txt'],['Masuk sebagai admin','Ketik login admin lalu password. Petunjuknya ada di file-file tadi.'],['Hentikan virus','Ketik stop blackout']];
+ const draw=()=>{const k=st.done?4:st.login?3:st.read?2:st.ls?1:0;steps('st',L,k);$('tip').textContent=k<4?L[k][1]:'Kota aman!'};draw();
+ let left=120;
+ const tick=()=>{$('cd').textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`};
+ const t=term($('tw'),'admin@glitch-srv:/#',(c,a,{print,seq,out})=>{
+  if(c==='help')seq(['ls                    lihat file','cat <file>            baca file','login <user> <pass>   masuk ke sistem','status                cek status BLACKOUT','stop blackout         hentikan program (khusus admin)','clear                 bersihkan layar'],null,'sys');
+  else if(c==='ls'){st.ls=true;draw();print(Object.keys(FILES).join('    '))}
+  else if(c==='cat'){const f=a[0];if(!(f in FILES))print('File tidak ditemukan. Ketik ls untuk melihat nama file.','warn');else if(!FILES[f])print('Ini file program. Tidak bisa dibaca dengan cat.','warn');else{st.read=true;draw();seq(FILES[f])}}
+  else if(c==='login'){if((a[0]||'').toLowerCase()!=='admin')print('User tidak ditemukan. Coba: login admin <password>','warn');
+   else if(a[1]==='kiki2019'){st.login=true;draw();sfx('ok');print('Login berhasil. Selamat datang, admin.','ok')}
+   else{addScore(-10);sfx('bad');print('Password salah. (-10 poin)','warn')}}
+  else if(c==='status')print(st.done?'BLACKOUT.exe: DIHAPUS':'BLACKOUT.exe: MENUNGGU JAM 20:00',st.done?'ok':'warn');
+  else if(c==='stop'){if((a[0]||'').toLowerCase()!=='blackout')print('Program apa? Ketik: stop blackout','warn');
+   else if(!st.login)print('Akses ditolak. Hanya admin yang bisa menghentikan program.','warn');
+   else{clearInterval(cdTimer);$('cd').textContent='DIJAGA AI';sfx('alarm');seq(['Menghentikan BLACKOUT.exe ...','DITOLAK oleh GLITCH.CORE, AI penjaga server.','BLACKOUT.exe dilindungi 3 kunci firewall di inti server.','Satu-satunya cara: masuk langsung ke inti server!'],()=>{
+    const b=document.createElement('button');b.className='go';b.type='button';b.textContent='Masuk ke inti server';b.style.margin='10px';out.appendChild(b);out.scrollTop=out.scrollHeight;b.focus();
+    b.addEventListener('click',()=>{closeModal();S.m=5;enterCyber();say([['Dr. Glitch (speaker)','Kamu mau masuk ke dalam server-ku? Silakan... GLITCH.CORE akan menghapusmu!'],['Komandan Rina (radio)','Di dalam server ada 3 kunci firewall. Berdiri di atas kabel data, tekan E untuk memutarnya, lalu sambungkan aliran dari sumber biru ke kunci merah.'],['Komandan Rina (radio)','Hindari paket virus merah dari GLITCH.CORE. Kamu punya 3 nyawa. Semangat, Agen!']])})},'warn')}}
+  else if(c==='clear')out.innerHTML='';
+  else print('Perintah tidak dikenal. Ketik help.','warn');
+ });
+ t.print('GLITCH-SRV terminal. Ketik help.','sys');
+ cdTimer=setInterval(()=>{left--;if(left<=0){addScore(-100);left=60;t.print('Sistem cadangan Tim Siber menunda BLACKOUT 60 detik. (-100 poin)','warn')}tick()},1000);tick();
+}
+
+/* ---------- hasil & peringkat ---------- */
+const LBK='operasi-glitch-lb';
+function loadLB(){try{return JSON.parse(localStorage.getItem(LBK))||[]}catch(_){return []}}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function result(){
+ const bonus=Math.max(0,600-Math.floor(S.el)),total=S.score+bonus;
+ const rank=total>=1700?'Hacker Legendaris':total>=1400?'Agen Elite':total>=1100?'Agen Siber':'Agen Junior';
+ openModal('Laporan Misi',`<div class="res"><h2>Misi selesai, Agen!</h2><div class="rank">Gelar: ${rank}</div><table class="sum"><tr><td>Poin misi</td><td>${S.score}</td></tr><tr><td>Bonus waktu (${fmt(S.el)})</td><td>+${bonus}</td></tr><tr class="tot"><td>Skor akhir</td><td>${total}</td></tr></table><form id="sv"><label for="nm">Nama tim / agen</label><input id="nm" maxlength="16" required autocomplete="off"><button class="go" type="submit">Simpan</button></form><h3>Papan peringkat</h3><ol class="lbo" id="lbo"></ol><div><button class="go" type="button" id="again">Main lagi</button></div></div>`,false);
+ let mine=-1;
+ const show=()=>{const lb=loadLB();$('lbo').innerHTML=lb.length?lb.map((r,i)=>`<li class="${i===mine?'me':''}">${esc(r.n)}<span>${esc(r.s)}</span></li>`).join(''):'<li>Belum ada skor tersimpan.</li>'};show();
+ $('sv').addEventListener('submit',e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;const lb=loadLB();const rec={n,s:total,t:Date.now()};lb.push(rec);lb.sort((a,b)=>b.s-a.s);const top=lb.slice(0,8);mine=top.indexOf(rec);try{localStorage.setItem(LBK,JSON.stringify(top))}catch(_){}$('sv').hidden=true;show()});
+ $('again').addEventListener('click',()=>{closeModal();Object.assign(S,{m:0,score:1000,el:0,gate:false,flash:0,mode:'town',boss:null});Object.assign(P,{x:6*T+8,y:9*T+12,dir:'d',flip:false});buildMap();say([['Agen','Misi baru dimulai. Temui Komandan Rina lagi!']])});
+}
+
+/* ---------- interaksi ---------- */
+const ACT={
+ kmd:()=>S.m===0?say([['Komandan Rina','Akhirnya kamu datang, Agen! Kota kita dalam bahaya.'],['Komandan Rina','Dr. Glitch, penjahat super siber, mau menjalankan BLACKOUT.exe malam ini: virus yang mematikan listrik satu kota.'],['Komandan Rina','Kami belum tahu markasnya. Tapi drone miliknya sering terlihat di Kafe Kopi Bit.'],['Komandan Rina','Ini surat tugas resmi dari Polisi Siber. Ingat: meretas hanya boleh dengan izin. Tanpa izin, itu kejahatan.'],['Komandan Rina','Pergi ke Kafe Kopi Bit di seberang jalan dan periksa jaringan WiFi-nya. Semoga berhasil!']],()=>{S.m=1}):say([['Komandan Rina',S.m>=6?'Kota aman berkat kamu, Agen!':'Misi sekarang: '+OBJ_TXT[S.m]+'.']]),
+ budi:()=>say([['Budi',S.m<=1?'Eh, kamu agen siber ya? Ada drone hitam yang sering nongkrong di atap Kafe Kopi Bit. Katanya numpang WiFi gratis!':S.m<6?'Rumah gelap di tenggara kota itu serem banget. Robot penjaganya punya lampu merah, jangan sampai kena!':'Listrik tetap nyala! Makasih, Agen!']]),
+ kafe:()=>S.m<1?say([['Kafe Kopi Bit','Kafe sedang ramai. Temui Komandan Rina dulu sebelum mulai menyelidiki.']]):S.m===1?say([['Agen','WiFi kafe ini terbuka tanpa password. Saatnya buka laptop.']],lanMission):say([['Kafe Kopi Bit','Penyelidikan di sini sudah selesai.']]),
+ panel:()=>S.m<2?say([['Panel gerbang','Panel login misterius. Kamu belum tahu ini milik siapa.']]):S.m===2?say([['Agen','Panel login gerbang Glitch Corp. Coba kita lihat cara kerjanya.']],sqlMission):say([['Panel gerbang','Gerbang sudah terbuka.']]),
+ kios:()=>S.m===3?say([['Agen','Kios papan pengumuman minion. Dr. Glitch rajin membaca komentarnya...']],xssMission):say([['Kios','Papan minion. Token admin sudah kamu dapatkan.']]),
+ mansion:()=>S.m<4?say([['Pintu baja','Terkunci. Butuh token sesi admin untuk membukanya.']]):S.m===4?say([['Agen','Token GLX-7731 dipakai... Pintu terbuka!'],['Dr. Glitch (speaker)','Terlambat, bocah! BLACKOUT.exe jalan dua menit lagi. MWAHAHA!']],finalMission):say([['Ruang server','Server sudah aman.']]),
+ hq:()=>say([['Markas Siber','Markas sedang sepi. Semua agen sedang bertugas.']]),
+ rumah:()=>say([['Rumah warga','Penghuninya sedang menonton TV. Semoga listriknya tidak padam malam ini.']]),
+ sekolah:()=>say([['Sekolah','Lab komputer sekolah. Di sinilah para agen siber pertama kali belajar koding.']]),
+ toko:()=>say([['Toko','Toko kelontong. Ada tulisan: "Password WiFi toko: rahasia123". Hmm, bukan ide bagus...']])};
+ACT.warga=it=>{const w=it.w;w.li=((w.li??w.p)+1)%WLINES.length;say([['Warga',WLINES[w.li]]])};
+ACT.mobil=it=>{it.v.hack=3;sfx('honk');if(!S.carTip){S.carTip=1;say([['Agen','Sistem mobil pintar ini belum diperbarui, jadi gampang diretas. Selalu update software HP dan kendaraanmu!']])}};
+function nearest(){let best=null,bd=22;for(const it of ITEMS){const d=Math.hypot(it.x-P.x,it.y-(P.y-6));if(d<bd){bd=d;best=it}}
+ for(const w of WALKERS){const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;best={id:'warga',x:w.x,y:w.y-6,w}}}
+ if(!best)for(const v of VEH){const [x,y]=vpos(v);const d=Math.hypot(x-P.x,y-(P.y-6));if(d<26&&d<bd+4){bd=d;best={id:'mobil',x,y,v}}}
+ return best}
+function act(){if(!S.started)return;if(dlgOpen()){next();return}if(!$('modal').hidden)return;
+ if(S.mode==='cyber'){const n=cyberNear();if(!n)return;if(n.core){winBoss();return}n.rot=(n.rot+1)%4;sfx('rot');const d=power(),B=S.boss;if(d[B.phase]){B.phase++;sfx('ok');B.bul=[];S.flash=.25;say(PHASE_LINES[B.phase-1])}return}
+ const it=nearest();if(it)ACT[it.id](it)}
+
+/* ---------- loop ---------- */
+const solidAt=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(S.mode==='cyber')return tx<0||ty<0||tx>=AW||ty>=AH||CG[ty][tx]===1;if(tx<0||ty<0||tx>=MW||ty>=MH)return true;return SOLID.has(map[ty][tx])};
+const hits=(x,y)=>solidAt(x-5,y-4)||solidAt(x+4,y-4)||solidAt(x-5,y)||solidAt(x+4,y);
+const tri=v=>{const f=v%2;return f<1?f:2-f};
+let last=0,clock=0,hudCache='',busy=null;
+S.mode='town';S.rain=0;S.bolt=0;S.boss=null;
+
+/* ---------- audio: musik chiptune, suara robot, efek ---------- */
+const AU={ctx:null,on:true,tense:false,step:0,next:0};
+const mtof=n=>440*2**((n-69)/12);
+function auInit(){
+ if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{AU.ctx=new C()}catch(_){return}
+ const c=AU.ctx;
+ AU.master=c.createGain();AU.master.gain.value=AU.on?.8:0;AU.master.connect(c.destination);
+ AU.music=c.createGain();AU.music.gain.value=.3;AU.music.connect(AU.master);
+ AU.sfx=c.createGain();AU.sfx.gain.value=.55;AU.sfx.connect(AU.master);
+ const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
+ const rs=c.createBufferSource();rs.buffer=b;rs.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300;AU.rainG=c.createGain();AU.rainG.gain.value=0;rs.connect(lp);lp.connect(AU.rainG);AU.rainG.connect(AU.master);rs.start();
+ AU.next=c.currentTime+.1;setInterval(sched,25);
+}
+function toggleSnd(){AU.on=!AU.on;$('snd').textContent=AU.on?'♪ ON':'♪ OFF';if(!AU.ctx)auInit();if(AU.master)AU.master.gain.value=AU.on?.8:0}
+$('snd').addEventListener('click',toggleSnd);
+function tone(f,t,dur,type,vol,dest,slide){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.03)}
+function noise(t,dur,vol,dest,freq,ft='highpass'){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=ft;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random());s.stop(t+dur+.03)}
+const musicMode=()=>S.mode==='cyber'?'boss':AU.tense&&!$('modal').hidden?'tense':'calm';
+function sched(){const c=AU.ctx;if(!c)return;while(AU.next<c.currentTime+.12){const md=musicMode();playStep(md,AU.step,AU.next);AU.next+=60/(md==='boss'?150:md==='tense'?128:76)/4;AU.step=(AU.step+1)%64}}
+function playStep(md,s,t){
+ const bar=Math.floor(s/16),st=s%16,M=AU.music;
+ if(md==='calm'){
+  const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]][bar];
+  if(st%2===0)tone(mtof(ch[(st/2)%3]+12+(st===8?12:0)),t,.4,'triangle',.06,M);
+  if(st===0||st===8)tone(mtof(ch[0]-12),t,1.2,'triangle',.16,M);
+  if(st%4===2)noise(t,.03,.012,M,7000);
+ }else if(md==='tense'){
+  tone(mtof([40,40,52,40,40,50,40,47,40,40,52,40,43,40,47,46][st]),t,.09,'sawtooth',.07,M);
+  if(st%4===0)tone(110,t,.15,'sine',.35,M,.35);
+  noise(t,.02,st%2?.012:.025,M,8000);
+  if(st===0||st===6||st===12)tone(mtof([76,77,79,77][bar]),t,.12,'square',.035,M);
+ }else{
+  tone(mtof([40,40,43,40,38,40,45,43][st%8]+(bar===3?5:0)),t,.1,'sawtooth',.09,M);
+  if(st%4===0)tone(130,t,.18,'sine',.45,M,.3);
+  if(st===4||st===12)noise(t,.12,.09,M,1500);
+  noise(t,.02,.02,M,9000);
+  if(st%2===0)tone(mtof([64,67,71,72,71,67,64,62][(st/2)%8]+(bar%2?10:12)),t,.1,'square',.04,M);
+ }
+}
+function sfx(k){
+ if(!AU.ctx||!AU.on)return;const t=AU.ctx.currentTime,X=AU.sfx;
+ if(k==='ok')[72,76,79,84].forEach((n,i)=>tone(mtof(n),t+i*.07,.15,'square',.12,X));
+ else if(k==='bad')tone(140,t,.25,'sawtooth',.15,X,.5);
+ else if(k==='key')tone(1800+Math.random()*400,t,.02,'square',.03,X);
+ else if(k==='honk'){for(const d of [0,.22]){tone(392,t+d,.2,'square',.08,X);tone(330,t+d,.2,'square',.08,X)}}
+ else if(k==='alarm')for(let i=0;i<4;i++)tone(i%2?660:880,t+i*.15,.14,'square',.1,X);
+ else if(k==='hit'){tone(200,t,.2,'square',.15,X,.3);noise(t,.15,.15,X,800)}
+ else if(k==='rot')tone(900,t,.05,'square',.08,X,1.5);
+ else if(k==='shoot')tone(520,t,.06,'square',.025,X,.5);
+ else if(k==='thunder')noise(t,1.6,.35,X,300,'lowpass');
+ else if(k==='boom'){noise(t,.9,.35,X,500,'lowpass');tone(80,t,.7,'sine',.4,X,.3)}
+}
+const VOICE={'Agen':330,'Komandan Rina':230,'Komandan Rina (radio)':230,'Budi':420,'Dr. Glitch (speaker)':120,'Dr. Glitch':120,'GLITCH.CORE':85,'Robot penjaga':170,'Warga':300};
+function blip(who){
+ if(!AU.ctx||!AU.on)return;const c=AU.ctx,t=c.currentTime,f=(VOICE[who]||260)*(.85+Math.random()*.3);
+ const o=c.createOscillator(),m=c.createOscillator(),rg=c.createGain(),g=c.createGain();
+ o.type='square';o.frequency.value=f;m.type='sine';m.frequency.value=f*.5+60;rg.gain.value=0;m.connect(rg.gain);o.connect(rg);rg.connect(g);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.075);g.connect(AU.sfx);
+ o.start(t);m.start(t);o.stop(t+.09);m.stop(t+.09);
+}
+
+/* ---------- kota hidup: warga & kendaraan ---------- */
+const WSPR=['#c94f7c','#4f7cc9','#7cc94f','#c9a44f','#8a5cc9','#4fc9b5'].map((h,i)=>chars({H:'#2a2230',h,s:['#f1c08f','#c98a5b','#8d5a3b'][i%3],e:'#1b1b2a',p:['#2d3557','#4a3a2a','#333333'][i%3],b:'#111'}));
+const WALKERS=[{ax:2*T+8,bx:18*T+8,y:10*T+12,sp:20,v:0,p:0},{ax:24*T+8,bx:45*T+8,y:13*T+12,sp:18,v:.3,p:1},{x:20*T+8,ay:2*T+12,by:9*T+12,sp:16,v:.1,p:2},{x:23*T+8,ay:14*T+12,by:29*T+12,sp:22,v:.6,p:3},{ax:2*T+8,bx:18*T+8,y:13*T+12,sp:15,v:.8,p:4},{ax:24*T+8,bx:45*T+8,y:10*T+12,sp:21,v:.45,p:5}];
+WALKERS.forEach(w=>{if(w.ax!==undefined)w.x=w.ax;else w.y=w.ay;w.dir='d';w.f=0;w.flip=false});
+const WLINES=['Aku pakai password yang sama untuk semua akun. Praktis kan? ...Eh, katanya itu bahaya ya?','Tadi ada pesan: "Selamat! Kamu menang HP baru, klik link ini." Untung nggak aku klik.','Jangan lupa logout kalau pakai komputer umum, ya.','Kenapa lampu jalan kedip-kedip terus malam ini? Serem.','Aku sudah menyalakan verifikasi dua langkah. Akunku jadi lebih aman!','WiFi gratis itu enak, tapi jangan buka m-banking di sana.'];
+const LANES=[{h:1,c:11*T+8,d:1},{h:1,c:12*T+8,d:-1},{h:0,c:22*T+8,d:1},{h:0,c:21*T+8,d:-1}];
+const VEH=[{l:0,p:80,k:'car',c:'#e84a5f',sp:48},{l:0,p:470,k:'moto',c:'#ffd23f',sp:66},{l:1,p:300,k:'car',c:'#3fa9ff',sp:44},{l:1,p:660,k:'car',c:'#f2f2f2',sp:50},{l:2,p:40,k:'car',c:'#7bd389',sp:42},{l:3,p:330,k:'moto',c:'#ff8c42',sp:62},{l:3,p:120,k:'car',c:'#c94f7c',sp:46}];
+const vpos=v=>{const L=LANES[v.l];return L.h?[v.p,L.c]:[L.c,v.p]};
+const vbox=v=>{const [x,y]=vpos(v),L=LANES[v.l],w=v.k==='car'?24:14,h=v.k==='car'?12:8;return L.h?[x-w/2,y-h/2,w,h]:[x-h/2,y-w/2,h,w]};
+const inVeh=(x,y)=>S.mode==='town'&&VEH.some(v=>{const [bx,by,bw,bh]=vbox(v);return x+4>bx&&x-5<bx+bw&&y>by&&y-4<by+bh});
+function updVeh(dt){
+ for(const v of VEH){
+  const L=LANES[v.l],lim=L.h?MW*T:MH*T,[x,y]=vpos(v);
+  if(v.honk>0)v.honk-=dt;
+  if(v.hack>0){v.hack-=dt;continue}
+  let stop=false;
+  const ahead=L.h?(P.x-x)*L.d:(P.y-6-y)*L.d,side=L.h?Math.abs(P.y-6-y):Math.abs(P.x-x);
+  if(ahead>0&&ahead<30&&side<12){stop=true;if(!(v.honk>0)){v.honk=2.5;sfx('honk')}}
+  for(const o of VEH)if(o!==v&&o.l===v.l){let d=(o.p-v.p)*L.d;if(d<0)d+=lim+48;if(d<30)stop=true}
+  if(!stop){v.p+=L.d*v.sp*dt;if(v.p>lim+24)v.p=-24;if(v.p<-24)v.p=lim+24}
+ }
+}
+function updWalk(dt){
+ for(const w of WALKERS){w.t=(w.t||0)+dt;const h=w.ax!==undefined,a=h?w.ax:w.ay,b=h?w.bx:w.by,ph=w.t*w.sp/(b-a)+w.v,pos=a+(b-a)*tri(ph),fw=(ph%2)<1;
+  if(h){w.x=pos;w.dir='s';w.flip=!fw}else{w.y=pos;w.dir=fw?'d':'u'}w.f=[0,1,0,2][Math.floor(w.t*7)%4]}
+}
+function drawVeh(v,camX,camY){
+ const [wx,wy]=vpos(v),L=LANES[v.l],x=Math.round(wx-camX),y=Math.round(wy-camY);
+ if(x<-30||y<-30||x>VW+30||y>VH+30)return;
+ cx.save();cx.translate(x,y);cx.rotate(L.h?(L.d>0?0:Math.PI):(L.d>0?Math.PI/2:-Math.PI/2));
+ const f=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(a,b,w,h)};
+ if(v.k==='car'){f('rgba(0,0,0,.35)',-11,-5,24,13);f('#111',-9,-7,5,2);f('#111',5,-7,5,2);f('#111',-9,5,5,2);f('#111',5,5,5,2);f(v.c,-12,-6,24,12);f('rgba(0,0,0,.22)',-12,3,24,3);f('rgba(0,0,0,.25)',-6,-5,10,10);f('#9fd8ff',3,-4,3,8);f('#6fa8cf',-8,-4,2,8);f('#fff6b0',11,-5,1,3);f('#fff6b0',11,2,1,3);f('#ff3040',-12,-5,1,3);f('#ff3040',-12,2,1,3)}
+ else{f('rgba(0,0,0,.35)',-6,-2,14,5);f('#111',-7,-1,4,3);f('#111',4,-1,4,3);f('#333',-5,-2,10,4);f(v.c,2,-2,4,4);f('#2d3557',-4,-3,5,6);f(v.c,-2,-2,3,4);f('#fff6b0',7,-1,1,2)}
+ cx.restore();
+ if(v.hack>0&&Math.floor(clock*6)%2){cx.fillStyle='#39ff8f';cx.font='8px "Press Start 2P"';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText('HACK',x,y-10)}
+}
+
+/* ---------- malam & cuaca ---------- */
+const lc=document.createElement('canvas'),lx=lc.getContext('2d');let LIGHTS=[];
+function makeLights(){
+ LIGHTS=[];
+ for(const b of BLDS){const FY=(b.y+b.h-1)*T;for(let c=b.x;c<b.x+b.w;c++){if(c===b.door||(c-b.x)%2===0)continue;LIGHTS.push({x:c*T+8,y:FY+8,r:22,c:b.win})}}
+ for(const l of STREET)LIGHTS.push({x:l[0]*T+9,y:l[1]*T+6,r:40,c:'#ffcf6b',s:1});
+ for(const l of LAMPS)LIGHTS.push({x:l[0]*T+8,y:l[1]*T+4,r:40,c:'#ff4d5e'});
+ LIGHTS.push({x:33*T+8,y:26*T+6,r:30,c:'#39ff8f'},{x:29*T+8,y:21*T+5,r:16,c:S.gate?'#39ff8f':'#ff4d5e'});
+}
+function night(camX,camY){
+ if(lc.width!==VW||lc.height!==VH){lc.width=VW;lc.height=VH}
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=`rgba(5,6,26,${S.bolt>0?.35:.84})`;lx.fillRect(0,0,VW,VH);
+ lx.globalCompositeOperation='destination-out';
+ const glows=[],fl=Math.sin(clock*13)>.96?.55:1;
+ const hole=(x,y,r,a,c)=>{x=Math.round(x-camX);y=Math.round(y-camY);if(x<-r||y<-r||x>VW+r||y>VH+r)return;const g=lx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(x-r,y-r,r*2,r*2);if(c)glows.push([x,y,r,c])};
+ for(const L of LIGHTS)hole(L.x,L.y,L.r,L.s?.85*fl:.9,L.c);
+ hole(P.x,P.y-8,44,.55);
+ for(const v of VEH){const [x,y]=vpos(v),L=LANES[v.l];hole(L.h?x+L.d*20:x,L.h?y:y+L.d*20,26,.9,'#fff2b0')}
+ cx.drawImage(lc,0,0);
+ cx.globalCompositeOperation='lighter';
+ for(const [x,y,r,c] of glows){const g=cx.createRadialGradient(x,y,0,x,y,r*.7);g.addColorStop(0,c+'40');g.addColorStop(1,c+'00');cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}
+ cx.globalCompositeOperation='source-over';
+}
+const DROPS=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:.6+Math.random()*.6}));
+function weather(dt){
+ S.rain=Math.max(0,Math.min(1,Math.sin((clock-40)/35)*1.6-.2));
+ if(S.rain>.75&&Math.random()<dt*.05){S.bolt=.35;setTimeout(()=>sfx('thunder'),350)}
+ if(S.bolt>0)S.bolt-=dt;
+ for(const d of DROPS){d.y+=d.s*dt*1.6;d.x-=d.s*dt*.35;if(d.y>1){d.y-=1;d.x=Math.random()+.1}if(d.x<0)d.x+=1}
+ if(AU.rainG)AU.rainG.gain.value=S.mode==='town'?S.rain*.07:0;
+}
+function drawRain(){
+ if(S.rain>.02){const n=Math.floor(DROPS.length*S.rain);cx.fillStyle='rgba(170,200,255,.45)';for(let i=0;i<n;i++){const d=DROPS[i],x=Math.floor(d.x*VW),y=Math.floor(d.y*VH);cx.fillRect(x,y,1,4);cx.fillRect(x-1,y+3,1,2)}}
+ if(S.bolt>0){cx.fillStyle=`rgba(220,230,255,${Math.min(.6,S.bolt)})`;cx.fillRect(0,0,VW,VH)}
+}
+
+/* ---------- boss: inti server GLITCH.CORE ---------- */
+const AW=20,AH=12;let CG=[],PIPES=[];
+const DIRS=[[1,0,-1],[2,1,0],[4,0,1],[8,-1,0]];
+const opp=b=>b===1?4:b===4?1:b===2?8:2;
+const rotm=(m,r)=>{for(let i=0;i<r;i++)m=((m<<1)|(m>>3))&15;return m};
+const CDEF=[
+ {src:[1,8,2],lock:[6,4,8],path:[[2,8,10],[3,8,9],[3,7,5],[3,6,6],[4,6,10],[5,6,9],[5,5,5],[5,4,6]]},
+ {src:[18,8,8],lock:[13,4,2],path:[[17,8,10],[16,8,3],[16,7,5],[16,6,12],[15,6,10],[14,6,3],[14,5,5],[14,4,12]]},
+ {src:[6,10,2],lock:[10,4,4],path:[[7,10,10],[8,10,9],[8,9,5],[8,8,6],[9,8,10],[10,8,9],[10,7,5],[10,6,5],[10,5,5]]}];
+const PHASE_LINES=[
+ [['GLITCH.CORE','PERINGATAN. FIREWALL 1 JEBOL. MENINGKATKAN SERANGAN.'],['Komandan Rina (radio)','Bagus! Sekarang kunci firewall kedua di sisi kanan.']],
+ [['Dr. Glitch (speaker)','TIDAK! Itu firewall favoritku!'],['Komandan Rina (radio)','Tinggal satu! Jalur terakhir dimulai dari sumber biru di bawah.']],
+ [['GLITCH.CORE','PERISAI... HILANG... INTI... TERBUKA...'],['Komandan Rina (radio)','Sekarang! Dekati inti GLITCH.CORE dan tekan E untuk menghapus BLACKOUT.exe!']]];
+const END_LINES=[['Komandan Rina (radio)','LUAR BIASA, Agen! BLACKOUT.exe berhasil dihapus.'],['Komandan Rina (radio)','Polisi Siber sudah menangkap Dr. Glitch. Dia ketahuan sedang tertawa jahat sendirian.'],['Komandan Rina (radio)','Ingat pelajaran hari ini: keamanan itu soal kebiasaan kecil. WiFi aman, kode yang rapi, dan password yang kuat.']];
+function enterCyber(){
+ S.mode='cyber';CG=[];
+ for(let y=0;y<AH;y++){CG.push([]);for(let x=0;x<AW;x++)CG[y].push(x===0||y===0||x===AW-1||y===AH-1?1:0)}
+ CG[1][9]=CG[1][10]=CG[2][9]=CG[2][10]=1;
+ PIPES=[];
+ CDEF.forEach((c,ci)=>{CG[c.src[1]][c.src[0]]=1;CG[c.lock[1]][c.lock[0]]=1;
+  c.path.forEach(([x,y,mk],i)=>{const st=mk===5||mk===10,sol=st?(mk===5?0:1):[3,6,12,9].indexOf(mk);const rot=i%3===1?sol:(sol+(st?1:1+(i%3)))%4;PIPES.push({x,y,ci,base:st?5:3,rot})})});
+ S.boss={phase:0,hp:3,inv:0,bul:[],fire:2.5,ang:0,vol:0,t:180,pw:new Set()};
+ P.x=12*T+8;P.y=9*T+12;P.dir='u';P.flip=false;power();
+}
+function power(){
+ const B=S.boss;B.pw=new Set();const done=[];
+ CDEF.forEach((c,ci)=>{
+  const at=(x,y)=>PIPES.find(p=>p.x===x&&p.y===y&&p.ci===ci);
+  const [sx,sy,ob]=c.src,d=DIRS.find(d=>d[0]===ob),f=at(sx+d[1],sy+d[2]),q=[];
+  if(f&&rotm(f.base,f.rot)&opp(ob)){B.pw.add(f);q.push(f)}
+  while(q.length){const p=q.shift(),mk=rotm(p.base,p.rot);for(const [b,dx,dy] of DIRS){if(!(mk&b))continue;const n=at(p.x+dx,p.y+dy);if(n&&!B.pw.has(n)&&rotm(n.base,n.rot)&opp(b)){B.pw.add(n);q.push(n)}}}
+  const [lx2,ly2,fb]=c.lock,ld=DIRS.find(d=>d[0]===fb),lp=at(lx2+ld[1],ly2+ld[2]);
+  done[ci]=!!(lp&&B.pw.has(lp)&&rotm(lp.base,lp.rot)&opp(fb));
+ });
+ return done;
+}
+function cyberNear(){
+ const B=S.boss,px2=P.x,py2=P.y-6;
+ if(B.phase>=3&&Math.hypot(px2-10*T,py2-2*T)<36)return {core:1};
+ let best=null,bd=13;for(const p of PIPES){if(p.ci!==B.phase)continue;const d=Math.hypot(px2-(p.x*T+8),py2-(p.y*T+8));if(d<bd){bd=d;best=p}}
+ return best;
+}
+function winBoss(){
+ sfx('boom');S.flash=.6;S.mode='town';S.boss=null;P.x=39*T+8;P.y=22*T+12;P.dir='d';P.flip=false;
+ say([['GLITCH.CORE','S-SISTEM... DIHAPUS... BLACKOUT.exe... DIBATALKAN...'],['Agen','Berhasil! BLACKOUT.exe terhapus dari inti server. Listrik kota aman!']],()=>card('pass',()=>{S.m=6;say(END_LINES,result)}));
+}
+function updCyber(dt){
+ const B=S.boss;
+ B.t-=dt;if(B.t<=0){addScore(-100);B.t=60;say([['Komandan Rina (radio)','Sistem cadangan menunda BLACKOUT 60 detik! (-100 poin) Cepat, Agen!']])}
+ if(B.inv>0)B.inv-=dt;
+ if(B.phase<3){B.fire-=dt;if(B.fire<=0){B.fire=[1.7,1.3,1][B.phase];B.vol++;const ox=10*T,oy=2*T+4;
+  if(B.vol%3===0){const a=Math.atan2(P.y-6-oy,P.x-ox);for(const o of [-.25,0,.25])B.bul.push({x:ox,y:oy,vx:Math.cos(a+o)*70,vy:Math.sin(a+o)*70})}
+  else{const n=8+B.phase*2,sp=42+B.phase*8;B.ang+=.3;for(let i=0;i<n;i++){const a=B.ang+i*Math.PI*2/n;if(Math.sin(a)<-.2)continue;B.bul.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp})}}
+  sfx('shoot')}}
+ for(const b of B.bul){b.x+=b.vx*dt;b.y+=b.vy*dt}
+ B.bul=B.bul.filter(b=>b.x>T&&b.x<(AW-1)*T&&b.y>T&&b.y<(AH-1)*T);
+ if(B.inv<=0)for(const b of B.bul){if(Math.hypot(b.x-P.x,b.y-(P.y-6))<7){B.hp--;B.inv=1.3;S.flash=.4;sfx('hit');b.x=-99;
+  if(B.hp<=0){addScore(-100);B.hp=3;B.bul=[];P.x=12*T+8;P.y=9*T+12;say([['GLITCH.CORE','KONEKSI PENYUSUP DIPUTUS. (-100 poin)'],['Komandan Rina (radio)','Kamu terlempar keluar, tapi kunci yang sudah terbuka tetap aman. Coba lagi!']])}
+  break}}
+}
+
+/* ---------- loop ---------- */
+function move(dt){
+ let dx=0,dy=0,mag=1;const k=d=>keys.has(d);
+ if(k('left'))dx--;if(k('right'))dx++;if(k('up'))dy--;if(k('down'))dy++;
+ const jm=Math.hypot(JOY.x,JOY.y);
+ if(!dx&&!dy&&jm>.2){dx=JOY.x;dy=JOY.y;mag=Math.min(1,(jm-.2)/.6+.35)}
+ P.moving=!!(dx||dy);
+ if(!P.moving)return;
+ const l=Math.hypot(dx,dy),sp=72*mag*dt,nx=P.x+dx/l*sp,ny=P.y+dy/l*sp,was=inVeh(P.x,P.y);
+ if(!hits(nx,P.y)&&(was||!inVeh(nx,P.y)))P.x=nx;
+ if(!hits(P.x,ny)&&(was||!inVeh(P.x,ny)))P.y=ny;
+ P.anim+=dt*8;if(Math.abs(dx)>=Math.abs(dy)&&dx){P.dir='s';P.flip=dx<0}else P.dir=dy<0?'u':'d';
+}
+function update(dt){
+ const paused=!S.started||dlgOpen()||!$('modal').hidden;
+ if(S.flash>0)S.flash-=dt;
+ if(paused!==busy){busy=paused;$('stage').classList.toggle('busy',paused);if(paused){JOY.id=null;JOY.x=JOY.y=0;$('zone').classList.remove('on');joyHome()}}
+ if(paused){P.moving=false;return}
+ clock+=dt;if(S.m<6)S.el+=dt;
+ move(dt);
+ weather(dt);
+ if(S.mode==='cyber'){updCyber(dt);return}
+ updWalk(dt);updVeh(dt);
+ for(const r of ROBOTS){if(r.ax!==undefined)r.x=r.ax+(r.bx-r.ax)*tri(clock*r.sp/(r.bx-r.ax)+r.v);else r.y=r.ay+(r.by-r.ay)*tri(clock*r.sp/(r.by-r.ay)+r.v)}
+ const inLair=P.x>31*T&&P.x<46*T&&P.y>16*T&&P.y<30*T;
+ if(S.m>=3&&S.m<5&&inLair)for(const r of ROBOTS){if(Math.hypot(r.x-P.x,(r.y-6)-(P.y-6))<16){addScore(-50);sfx('alarm');S.flash=.5;P.x=31*T+8;P.y=22*T+12;say([['Robot penjaga','PENYUSUP TERDETEKSI! Kamu dilempar kembali ke gerbang. (-50 poin)']]);break}}
+}
+function spr(c,x,y,flip){if(flip){cx.save();cx.translate(x+c.width,y);cx.scale(-1,1);cx.drawImage(c,0,0);cx.restore()}else cx.drawImage(c,x,y)}
+function bubble(x,y){x=Math.round(x);y=Math.round(y);cx.fillStyle='#000';cx.fillRect(x-7,y-7,15,14);cx.fillStyle='#fff';cx.fillRect(x-6,y-6,13,12);cx.fillStyle='#000';cx.font='8px "Press Start 2P"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('E',x+1,y+1)}
+function drawTown(){
+ const camX=Math.round(Math.max(0,Math.min(MW*T-VW,P.x-VW/2))),camY=Math.round(Math.max(0,Math.min(MH*T-VH,P.y-8-VH/2)));
+ cx.drawImage(mc,camX,camY,VW,VH,0,0,VW,VH);
+ for(const v of VEH)drawVeh(v,camX,camY);
+ const ents=[];
+ for(const n of NPCS)ents.push({y:n.y,f:()=>{cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(n.x-5-camX,n.y-1-camY,10,2);spr(SPR[n.spr].d[0],n.x-6-camX,n.y-15-camY+(Math.floor(clock*2)%2),false)}});
+ for(const w of WALKERS)ents.push({y:w.y,f:()=>{const x=Math.round(w.x-camX),y=Math.round(w.y-camY);if(x<-16||y<-20||x>VW+16||y>VH+20)return;cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x-5,y-1,10,2);spr(WSPR[w.p][w.dir][w.f],x-6,y-15,w.flip)}});
+ for(const r of ROBOTS)ents.push({y:r.y,f:()=>{const x=Math.round(r.x-camX),y=Math.round(r.y-camY);cx.fillStyle='rgba(255,59,59,.22)';cx.beginPath();cx.arc(x,y-5,16,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(x-5,y-1,10,2);spr(ROB,x-6,y-12-(Math.floor(clock*6)%2),false)}});
+ ents.push({y:P.y,f:()=>{const x=Math.round(P.x-camX),y=Math.round(P.y-camY);const f=P.moving?[0,1,0,2][Math.floor(P.anim)%4]:0;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(x-5,y-1,10,2);spr(SPR.agen[P.dir][f],x-6,y-15-(P.moving&&f===0?1:0),P.flip)}});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ night(camX,camY);
+ for(const r of ROBOTS){const x=Math.round(r.x-camX),y=Math.round(r.y-camY);cx.fillStyle='#ff3b3b';cx.fillRect(x-2,y-7,1,1);cx.fillRect(x+1,y-7,1,1)}
+ drawRain();
+ const tid=TARGET[S.m];
+ if(tid&&S.started){const t=ITEMS.find(i=>i.id===tid);const sx=t.x-camX,sy=t.y-camY-16;
+  if(sx>8&&sx<VW-8&&sy>8&&sy<VH-8){const by=Math.round(sy-Math.abs(Math.sin(clock*4))*4);for(let i=0;i<4;i++){cx.fillStyle='#000';cx.fillRect(sx-4+i,by+i-1,9-2*i,2);cx.fillStyle='#ffd23f';cx.fillRect(sx-3+i,by+i,7-2*i,1)}}
+  else{const a=Math.atan2(sy-VH/2,sx-VW/2),ex=Math.max(12,Math.min(VW-12,sx)),ey=Math.max(12,Math.min(VH-12,sy));cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#000';cx.beginPath();cx.moveTo(8,0);cx.lineTo(-6,-7);cx.lineTo(-6,7);cx.fill();cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(6,0);cx.lineTo(-4,-5);cx.lineTo(-4,5);cx.fill();cx.restore()}}
+ const it=S.started&&!dlgOpen()&&$('modal').hidden?nearest():null;
+ if(it)bubble(it.x-camX,it.y-camY-20);
+}
+function drawCyber(){
+ const B=S.boss,AWp=AW*T,AHp=AH*T,t2=Math.floor(clock*4)%2;
+ const camX=VW>=AWp?-Math.floor((VW-AWp)/2):Math.round(Math.max(0,Math.min(AWp-VW,P.x-VW/2)));
+ const camY=VH>=AHp?-Math.floor((VH-AHp)/2):Math.round(Math.max(0,Math.min(AHp-VH,P.y-8-VH/2)));
+ cx.fillStyle='#03040c';cx.fillRect(0,0,VW,VH);
+ cx.save();cx.translate(-camX,-camY);
+ const f=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
+ for(let y=0;y<AH;y++)for(let x=0;x<AW;x++){const X=x*T,Y=y*T;
+  if(x===0||y===0||x===AW-1||y===AH-1){f('#0c2a44',X,Y,T,T);f('#1f6f9a',X,Y,T,1);f('#081a2c',X,Y+T-2,T,2)}
+  else{f('#060a18',X,Y,T,T);f('#0d1f35',X,Y,T,1);f('#0d1f35',X,Y,1,T)}}
+ for(let i=0;i<6;i++)f('#0f3350',24+i*52,16+((clock*30+i*37)%(AHp-40)),2,6);
+ for(const p of PIPES){const X=p.x*T,Y=p.y*T,mk=rotm(p.base,p.rot),on=B.pw.has(p),ac=p.ci===B.phase;
+  f(ac?'#14223a':'#0a1222',X+1,Y+1,T-2,T-2);
+  if(ac){const c=t2?'#ffd23f':'#a88a20';f(c,X+1,Y+1,3,1);f(c,X+12,Y+1,3,1);f(c,X+1,Y+14,3,1);f(c,X+12,Y+14,3,1)}
+  const col=on?'#39ff8f':ac?'#5f8fb0':'#1e3446';
+  if(mk&1)f(col,X+6,Y,4,10);if(mk&4)f(col,X+6,Y+6,4,10);if(mk&2)f(col,X+6,Y+6,10,4);if(mk&8)f(col,X,Y+6,10,4);
+  f(on?'#d6ffe8':col,X+6,Y+6,4,4)}
+ CDEF.forEach((c,ci)=>{let X=c.src[0]*T,Y=c.src[1]*T;f('#0b2a4a',X+1,Y+1,14,14);f(ci<=B.phase?'#3fa9ff':'#1e4a6a',X+3,Y+3,10,10);if(t2&&ci===B.phase)f('#e6f4ff',X+6,Y+6,4,4);
+  X=c.lock[0]*T;Y=c.lock[1]*T;const ok=ci<B.phase;f('#000',X+1,Y+1,14,14);f(ok?'#39ff8f':ci===B.phase?'#ff4d5e':'#5a2430',X+2,Y+2,12,12);f('#000',X+5,Y+7,6,5);f('#000',X+6,Y+3,4,1);f('#000',X+5,Y+3,1,4);f('#000',X+10,Y+3,1,4)});
+ const ox=10*T,oy=2*T;
+ cx.lineWidth=2;for(let i=0;i<3-B.phase;i++){cx.strokeStyle=['#ff4d5e','#ff8c42','#ffd23f'][i];cx.setLineDash([6,4]);cx.lineDashOffset=clock*(i%2?-20:20);cx.beginPath();cx.arc(ox,oy,20+i*5,0,Math.PI*2);cx.stroke()}cx.setLineDash([]);
+ const ex=Math.max(-4,Math.min(4,(P.x-ox)/20)),ey=Math.max(-3,Math.min(4,(P.y-oy)/20));
+ f('#1a0d1f',ox-14,oy-13,28,26);f('#2a1630',ox-12,oy-11,24,2);f(B.phase>=3?'#39ff8f':'#ff4d5e',ox-8,oy-7,16,14);f('#ffb3bb',ox-6,oy-5,4,3);f('#000',ox-3+ex,oy-3+ey,6,6);
+ for(const b of B.bul){f('#ff4d5e',b.x-2,b.y-2,5,5);f('#ffffff',b.x-1,b.y-1,2,2)}
+ if(!(B.inv>0&&t2)){const x=Math.round(P.x),y=Math.round(P.y),fr=P.moving?[0,1,0,2][Math.floor(P.anim)%4]:0;f('rgba(57,255,143,.3)',x-5,y-1,10,2);spr(SPR.agen[P.dir][fr],x-6,y-15-(P.moving&&fr===0?1:0),P.flip)}
+ const n=!dlgOpen()&&$('modal').hidden?cyberNear():null;
+ if(n){if(n.core)bubble(ox,oy+24);else bubble(n.x*T+8,n.y*T-6)}
+ cx.restore();
+ cx.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<VH;y+=3)cx.fillRect(0,y,VW,1);
+}
+function draw(){
+ cx.imageSmoothingEnabled=false;
+ if(S.mode==='cyber')drawCyber();else drawTown();
+ if(S.flash>0){cx.fillStyle=`rgba(255,40,60,${Math.min(.5,S.flash)})`;cx.fillRect(0,0,VW,VH)}
+ const B=S.boss,cy=S.mode==='cyber'&&B;
+ const h=`${S.started}|${S.m}|${S.score}|${Math.floor(S.el)}|${cy?B.hp+'|'+B.phase+'|'+Math.floor(B.t):''}`;
+ if(h!==hudCache){hudCache=h;$('obj').textContent=!S.started?'Tekan Mulai misi':cy?`Lawan GLITCH.CORE · Perisai ${3-B.phase}/3 · Nyawa ${'♥'.repeat(B.hp)} · BLACKOUT ${fmt(Math.max(0,B.t))}`:OBJ_TXT[S.m];$('pts').textContent=S.score;$('tm').textContent=fmt(S.el)}
+}
+function frame(ts){const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;update(dt);draw();requestAnimationFrame(frame)}
+
+function boot(d){
+ if(d&&typeof d.m==='number'){Object.assign(S,{m:d.m,score:d.score,el:d.el,gate:d.gate,started:true});P.x=d.x;P.y=d.y;$('ttl').hidden=true}
+ buildMap();if(S.m===5)enterCyber();requestAnimationFrame(frame);
+ if(document.fonts)document.fonts.load('8px "Press Start 2P"').then(paint,()=>{});
+}
+window.claude?.hot?.snapshot?.(()=>({m:S.m,score:S.score,el:S.el,gate:S.gate,x:P.x,y:P.y,started:S.started}));
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(d=>boot(d&&d.started?d:null));else boot(hot?.data?.started?hot.data:null);
+}
+</script>
+</body>
+</html>
