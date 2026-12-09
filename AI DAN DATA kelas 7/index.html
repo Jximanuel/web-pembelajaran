@@ -74,26 +74,28 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .modal{position:fixed;inset:0;background:#07050bcc;display:grid;place-items:center;padding:12px;z-index:10}
 @media (orientation:portrait){.rot .app{inset:auto;top:0;left:0;width:var(--H,100vh);height:var(--W,100vw);transform:rotate(90deg) translateY(-100%);transform-origin:top left}}
 .rot #land,.landon #land{background:var(--g);color:#05200f}
-.mob .modal{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100vh);padding:6px;place-items:start center}
-.mob .win{max-height:calc(var(--vvh,100vh) - 12px);width:100%}
+.mob .modal{inset:auto;left:0;right:var(--kbw,0px);top:var(--at,0px);height:var(--ah,100vh);padding:6px;place-items:start center}
+.mob .win{max-height:calc(var(--ah,100vh) - 12px);width:100%}
 .mob .mb{padding:10px}
-.mob .term{height:clamp(150px,calc(var(--vvh,100vh) - 120px),360px)}
 .mob .out{font-size:18px}
 .mob .notes{padding:10px}
 .modal[hidden]{display:none}
 .kb .term{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100vh);z-index:30;border-width:0 0 2px}
 .kb .out{font-size:17px}
-.mob .modal{height:calc(var(--vvh,100vh) - var(--kbh,0px))}
-.mob .win{max-height:calc(var(--vvh,100vh) - var(--kbh,0px) - 12px)}
-.mob .term{height:clamp(140px,calc(var(--vvh,100vh) - var(--kbh,0px) - 120px),360px)}
+.mob .term{height:clamp(110px,calc(var(--ah,100vh) - 120px),360px)}
+.kbside .split{grid-template-columns:minmax(0,1fr);gap:10px}
 .fkb{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 8px),560px);z-index:40;background:rgba(18,15,26,.94);border:3px solid #000;box-shadow:0 0 0 2px var(--line),0 6px 0 #000;padding:4px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .fkb[hidden],.fkb-fab[hidden]{display:none}
 .fkb-bar{display:flex;gap:6px;align-items:stretch;margin-bottom:4px}
-.fkb-grip{flex:1;color:var(--dim);font:400 8px/1.4 "Press Start 2P",monospace;padding:9px 6px;background:#231c33;cursor:grab;touch-action:none}
-.fkb-bar button{min-height:34px;background:#231c33;color:var(--ink);border:2px solid var(--line);font:400 8px "Press Start 2P",monospace;padding:0 8px}
+.fkb-bar button{flex:1 1 0;min-width:0;min-height:30px;background:#231c33;color:var(--ink);border:2px solid var(--line);font:400 7px/1.3 "Press Start 2P",monospace;padding:0 4px}
+.fkb-bar button.mini{flex:0 0 38px;font-size:10px}
+.fkb.side{left:auto;right:0;top:0;bottom:0;transform:none;display:flex;flex-direction:column;border-width:0 0 0 3px;box-shadow:0 0 0 2px var(--line);padding:4px calc(4px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) 4px}
+.fkb.side .fkb-keys{flex:1;display:flex;flex-direction:column}
+.fkb.side .fkb-row{flex:1}
+.fkb.side .fk{height:auto}
 .fkb-row{display:flex;gap:3px;margin-bottom:3px}
-.fk{flex:1 1 0;min-width:0;height:40px;background:#2b2440;color:#fff;border:0;border-bottom:3px solid #000;font:21px VT323,monospace;padding:0;touch-action:none}
-.fk.fn{flex:1.5 1 0;background:#3a3150;font-size:17px}
+.fk{flex:1 1 0;min-width:0;height:var(--kk,40px);background:#2b2440;color:#fff;border:0;border-bottom:3px solid #000;font:var(--kf,21px) VT323,monospace;padding:0;touch-action:none}
+.fk.fn{flex:1.5 1 0;background:#3a3150;font-size:calc(var(--kf,21px) * .8)}
 .fk.wide{flex:5 1 0}
 .fk.dn{background:var(--g);color:#05200f}
 .fkb-fab{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;background:var(--g);color:#05200f;border:3px solid #000;box-shadow:0 4px 0 #000;font:26px VT323,monospace;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -189,8 +191,8 @@ mark{background:var(--y);color:#000}
 <div class="title" id="ttl"><div><h2>Operasi Glitch</h2><p>Dr. Glitch mau mematikan listrik satu kota malam ini. Jelajahi kota, temukan markasnya, bobol keamanannya, dan hentikan BLACKOUT.exe!</p><button class="go" id="start" type="button">Mulai misi</button></div></div>
 </div>
 <p class="help">Jalan: panah / WASD · Bicara & retas: E atau Spasi · Suara: M · Ikuti panah kuning</p>
-</main>
 <div class="modal" id="modal" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="bar"><span id="mt"></span><button id="mx" type="button" aria-label="Tutup">X</button></div><div class="mb" id="mb"></div></div></div>
+</main>
 
 <script>
 {
@@ -348,17 +350,20 @@ async function landscape(){
  try{const f=h.requestFullscreen||h.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement)await f.call(h);await screen.orientation.lock('landscape');landLock=true;h.classList.add('landon');return}catch(_){}
  h.classList.add('rot');fit();joyHome();
 }
+async function landscapeKB(){await landscape();setTimeout(()=>{fit();joyHome();vv()},300)}
 $('land').addEventListener('click',landscape);
+addEventListener('orientationchange',()=>setTimeout(()=>{fit();joyHome();vv()},250));
 function kbSet(){const h=document.documentElement,a=document.activeElement,v=window.visualViewport,sh=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
- const on=MOB&&!ROT()&&!!a&&!!a.matches&&a.matches('.term input')&&(!v||v.height<sh*.8);
+ const on=MOB&&!ROT()&&!!a&&!!a.matches&&a.matches('.term input')&&a.inputMode!=='none'&&(!v||v.height<sh*.8);
  if(on!==h.classList.contains('kb')){h.classList.toggle('kb',on);for(const o of document.querySelectorAll('.term .out'))o.scrollTop=o.scrollHeight}}
-function vv(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px');kbSet()}
+function vv(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px');kbSet();try{kbLayout()}catch(_){}}
 document.addEventListener('focusin',()=>setTimeout(kbSet,60));document.addEventListener('focusout',()=>setTimeout(kbSet,60));
 vv();if(window.visualViewport){visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}addEventListener('resize',vv);
 $('modal').addEventListener('focusin',e=>{if(!MOB||!/INPUT|TEXTAREA/.test(e.target.tagName))return;const el=e.target;const go=()=>{vv();const t=el.closest('.term');(t||el).scrollIntoView({block:t?'end':'center'})};setTimeout(go,120);setTimeout(go,450)});
 /* ---------- keyboard melayang (pengganti keyboard HP) ---------- */
-const KB={el:null,fab:null,tgt:null,mode:'float',shift:false,sym:false,moved:false,min:false};
-try{KB.mode=localStorage.getItem('og-kb')||'float'}catch(_){}
+const KB={el:null,fab:null,tgt:null,mode:'float',shift:false,sym:false,min:false,size:1};
+try{KB.mode=localStorage.getItem('og-kb')||'float';KB.size=+(localStorage.getItem('og-kbs')??1);if(!(KB.size>=0&&KB.size<=2))KB.size=1}catch(_){}
+const KSZ=['KECIL','SEDANG','BESAR'];
 const KROWS={abc:[['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l',"'"],['⇧','z','x','c','v','b','n','m','⌫'],['?123','spasi','.','⏎']],
  sym:[['1','2','3','4','5','6','7','8','9','0'],["'",'"','=','<','>','/','(',')','-','_'],[';',':','!','#','@','*','+','&','%','?'],['ABC',',','[',']','{','}','$','|','⌫'],['ABC','spasi','.','⏎']]};
 function kbKeys(){
@@ -366,7 +371,21 @@ function kbKeys(){
  KB.el.querySelector('.fkb-keys').innerHTML=rows.map(r=>`<div class="fkb-row">${r.map(x=>{const lab=x==='⇧'?(KB.shift?'⬆':'⇧'):(!KB.sym&&KB.shift&&x.length===1?x.toUpperCase():x);const w=x==='spasi'?' wide':['⇧','⌫','⏎','?123','ABC'].includes(x)?' fn':'';return `<button type="button" class="fk${w}" data-k="${esc(x)}">${esc(lab)}</button>`}).join('')}</div>`).join('');
 }
 function kbApply(){const use=MOB&&KB.mode==='float';for(const el of document.querySelectorAll('#modal input,#modal textarea'))el.inputMode=use?'none':'text'}
-function kbPad(){document.documentElement.style.setProperty('--kbh',(KB.el&&!KB.el.hidden&&!KB.moved?KB.el.offsetHeight+10:0)+'px')}
+/* atur ukuran & posisi keyboard otomatis: HP tegak = di bawah, HP miring = di kanan */
+function kbLayout(){
+ const h=document.documentElement,r=h.style,v=window.visualViewport,rot=ROT();
+ const W=rot?innerHeight:innerWidth,H=rot?innerWidth:(v?v.height:innerHeight),top=rot?0:(v?v.offsetTop:0);
+ const on=!!KB.el&&!KB.el.hidden,side=W>H*1.25&&W>=520;let kh=0,kw=0;
+ if(KB.el){
+  KB.el.classList.toggle('side',side);
+  const b=KB.el.querySelector('[data-c="size"]');if(b)b.textContent='UKURAN: '+KSZ[KB.size];
+  if(side){const w=Math.round(Math.min(W*[.4,.47,.54][KB.size],640));KB.el.style.width=w+'px';const k=Math.max(22,Math.min(60,(H-50)/5-4));r.setProperty('--kk',k+'px');r.setProperty('--kf',Math.round(Math.max(15,Math.min(26,k*.55)))+'px');if(on)kw=w}
+  else{KB.el.style.width='';const k=Math.round(Math.max(26,Math.min(56,H*[.05,.062,.075][KB.size])));r.setProperty('--kk',k+'px');r.setProperty('--kf',Math.round(Math.max(16,Math.min(26,k*.55)))+'px');if(on)kh=KB.el.offsetHeight+8}
+ }
+ h.classList.toggle('kbside',on&&side);
+ r.setProperty('--kbh',kh+'px');r.setProperty('--kbw',kw+'px');r.setProperty('--ah',(H-kh)+'px');r.setProperty('--at',top+'px');
+}
+function kbPad(){kbLayout();const t=KB.tgt;if(t&&!KB.el.hidden)requestAnimationFrame(()=>{const m=t.closest('.term');(m||t).scrollIntoView({block:m?'end':'center'})})}
 function kbShow(){
  if(!KB.el)return;
  const open=MOB&&!$('modal').hidden&&!!KB.tgt&&document.contains(KB.tgt);
@@ -376,6 +395,8 @@ function kbShow(){
 }
 function kbPress(k,c){
  const t=KB.tgt;
+ if(c==='size'){KB.size=(KB.size+1)%3;try{localStorage.setItem('og-kbs',KB.size)}catch(_){}kbPad();return}
+ if(c==='land'){landscapeKB();return}
  if(c==='min'){KB.min=true;kbShow();return}
  if(c==='sys'){KB.mode='sys';try{localStorage.setItem('og-kb','sys')}catch(_){}kbApply();kbShow();if(t){t.blur();setTimeout(()=>t.focus(),60)}return}
  if(!k||!t||!document.contains(t))return;
@@ -391,20 +412,16 @@ function kbPress(k,c){
 }
 function kbBuild(){
  const k=document.createElement('div');k.className='fkb';k.hidden=true;
- k.innerHTML='<div class="fkb-bar"><span class="fkb-grip">⠿ geser keyboard</span><button type="button" data-c="sys">Keyboard HP</button><button type="button" data-c="min" aria-label="Kecilkan keyboard">_</button></div><div class="fkb-keys"></div>';
- document.body.appendChild(k);KB.el=k;
- const fab=document.createElement('button');fab.type='button';fab.className='fkb-fab';fab.textContent='⌨';fab.hidden=true;fab.setAttribute('aria-label','Buka keyboard melayang');document.body.appendChild(fab);KB.fab=fab;
+ k.innerHTML='<div class="fkb-bar"><button type="button" data-c="land">↻ PUTAR LAYAR</button><button type="button" data-c="size">UKURAN</button><button type="button" data-c="sys">KEYBOARD HP</button><button type="button" class="mini" data-c="min" aria-label="Sembunyikan keyboard">_</button></div><div class="fkb-keys"></div>';
+ const app=document.querySelector('.app');app.appendChild(k);KB.el=k;
+ const fab=document.createElement('button');fab.type='button';fab.className='fkb-fab';fab.textContent='⌨';fab.hidden=true;fab.setAttribute('aria-label','Buka keyboard melayang');app.appendChild(fab);KB.fab=fab;
  kbKeys();
  k.addEventListener('contextmenu',e=>e.preventDefault());
  k.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),110);kbPress(b.dataset.k,b.dataset.c)});
- const grip=k.querySelector('.fkb-grip');let d=null;
- grip.addEventListener('pointerdown',e=>{e.preventDefault();const r=k.getBoundingClientRect();d={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};try{grip.setPointerCapture(e.pointerId)}catch(_){}});
- grip.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const x=Math.max(0,Math.min(innerWidth-k.offsetWidth,e.clientX-d.dx)),y=Math.max(0,Math.min(innerHeight-44,e.clientY-d.dy));k.style.left=x+'px';k.style.top=y+'px';k.style.bottom='auto';k.style.transform='none';KB.moved=true;kbPad()});
- for(const ev of ['pointerup','pointercancel'])grip.addEventListener(ev,()=>{d=null});
  fab.addEventListener('pointerdown',e=>{e.preventDefault();const t=KB.tgt;if(KB.mode==='sys'){KB.mode='float';try{localStorage.setItem('og-kb','float')}catch(_){}kbApply();if(t){t.blur();setTimeout(()=>t.focus(),60)}}KB.min=false;kbShow()});
  new MutationObserver(kbApply).observe($('mb'),{childList:true,subtree:true});
  document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest('#modal')&&/INPUT|TEXTAREA/.test(t.tagName)){KB.tgt=t;kbShow()}});
- addEventListener('resize',kbPad);
+ addEventListener('resize',()=>kbLayout());
 }
 kbBuild();
 $('fsb').addEventListener('click',()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else goFull()});
